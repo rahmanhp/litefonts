@@ -1,0 +1,83 @@
+name: Tag releases
+
+# Development and releases run in cloud sessions, which can't push tags. After `deploy` pushes `main`,
+# this tags every release commit (`chore(release): X.Y.Z`) since the newest tag as `vX.Y.Z`.
+# Then every tag without a GitHub Release gets one, with its notes from the site's changelog.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      retag:
+        description: "Reset version only: move tag vX.Y.Z to the newest `chore(release): X.Y.Z` commit (e.g. 0.0.0)"
+        required: false
+        default: ""
+
+concurrency:
+  group: tag-releases
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    name: Tag release commits
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Move a tag to its newest release commit
+        if: ${{ inputs.retag != '' }}
+        # Through the REST API: a `git push` of the tag is refused without the `workflows` permission.
+        env:
+          VERSION: ${{ inputs.retag }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "Not a version: $VERSION"; exit 1; fi
+          sha=$(git log -1 --format=%H --fixed-strings --grep="chore(release): $VERSION" HEAD)
+          if [ -z "$sha" ]; then echo "No release commit for $VERSION"; exit 1; fi
+          gh api -X DELETE "repos/$REPO/git/refs/tags/v$VERSION" || true
+          tag=$(gh api "repos/$REPO/git/tags" -f tag="v$VERSION" -f message="chore(release): $VERSION" \
+            -f object="$sha" -f type=commit -f "tagger[name]=github-actions[bot]" \
+            -f "tagger[email]=41898282+github-actions[bot]@users.noreply.github.com" --jq .sha)
+          gh api "repos/$REPO/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$tag" --jq .ref
+          echo "Moved v$VERSION to $sha"
+      - name: Create missing tags
+        if: ${{ !inputs.retag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          latest=$(git describe --tags --abbrev=0 HEAD 2>/dev/null || true)
+          range=${latest:+$latest..}HEAD
+          git log --reverse --format='%H %s' --grep='^chore(release): ' "$range" |
+          while read -r sha _ version; do
+            if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then continue; fi
+            if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then continue; fi
+            # Only releases that reached main: a run from dev must not tag a release still on staging.
+            if ! git merge-base --is-ancestor "$sha" origin/main; then continue; fi
+            git tag -a "v$version" -m "chore(release): $version" "$sha"
+            git push origin "v$version"
+            echo "Tagged v$version at $sha"
+          done
+      - name: Create missing GitHub Releases
+        # Every vX.Y.Z tag gets a GitHub Release whose notes are that version in the site's changelog
+        # (scripts/release-notes.js). Oldest first, so the newest version ends up as Latest.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch --tags --force origin
+          git tag --list 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V |
+          while read -r tag; do
+            version=${tag#v}
+            if gh release view "$tag" >/dev/null 2>&1; then continue; fi
+            if ! node scripts/release-notes.js "$version" > notes.md; then
+              echo "::warning::No changelog entry for $version, so no GitHub Release for $tag"
+              continue
+            fi
+            date=$(node scripts/release-notes.js "$version" --date)
+            gh release create "$tag" --verify-tag --title "$tag ($date)" --notes-file notes.md
+            echo "Released $tag"
+          done

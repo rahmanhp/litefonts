@@ -1,0 +1,112 @@
+name: CI
+
+# - Push to `dev`: lint, typecheck, unit tests, build and the smoke e2e set (tests tagged @smoke), in one job.
+# - Push to `staging`: the same checks and the full e2e suite. It must be green before `main` is updated.
+# - By hand (Actions → CI → Run workflow, or dispatched from a cloud session): the full suite on any branch.
+# Pushes that change only notes start no run, to save Actions time.
+on:
+  push:
+    branches: [dev, staging]
+    paths: ["**", "!**.md", "!docs/**", "CHANGELOG.md"]
+  workflow_dispatch:
+
+# A newer run on the same branch cancels the one still in progress.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SMOKE_ONLY: ${{ github.event_name == 'push' && github.ref_name == 'dev' }}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, typecheck, unit tests, build (and smoke e2e on dev)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: next-cache-${{ hashFiles('package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            next-cache-${{ hashFiles('package-lock.json') }}-
+            next-cache-
+      - run: npm run build
+      # Hands the production build and the generated public files to the e2e job so they are not built twice.
+      - if: env.SMOKE_ONLY != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: next-build
+          path: |
+            .next
+            !.next/cache
+            public/downloads
+          include-hidden-files: true
+          retention-days: 1
+      # Smoke e2e on `dev`: here, not in a job of its own, so nothing is installed or handed over twice.
+      - if: env.SMOKE_ONLY == 'true'
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - if: env.SMOKE_ONLY == 'true' && steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: env.SMOKE_ONLY == 'true' && steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - if: env.SMOKE_ONLY == 'true'
+        run: npm run test:e2e:smoke -- --trace retain-on-failure
+      - if: failure() && env.SMOKE_ONLY == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: test-results
+          retention-days: 7
+          if-no-files-found: ignore
+
+  e2e:
+    name: End-to-end, full suite (Playwright)
+    needs: check
+    # `env` is not available here, so this repeats SMOKE_ONLY.
+    if: ${{ !(github.event_name == 'push' && github.ref_name == 'dev') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: next-build
+      # The browser is cached by the Playwright version in the lockfile; system libraries are installed every run.
+      - id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - run: npx playwright test --trace retain-on-failure
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: test-results
+          retention-days: 7

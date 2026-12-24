@@ -1,0 +1,17 @@
+import "server-only";
+import data from "@/data/glyphs.json";
+import type { Face, FamilySlug, FontStyle } from "./fonts";
+
+// Server only: the characters and names of every family are large, so pages pass on just the part they show.
+
+export function getFace(family: FamilySlug, style: FontStyle): Face {
+  return (data.faces as Record<string, Face>)[`lite-${family}-${style}`]!;
+}
+
+/** Unicode names of the characters in `chars` ("LATIN SMALL LETTER A"), for screen readers and the viewer. */
+export function getNames(chars: string): Record<string, string> {
+  const names = data.names as Record<string, string>;
+  return Object.fromEntries([...chars].map((char) => [char, names[char] ?? ""]));
+}
+
+export const characterCount = (family: FamilySlug) => [...getFace(family, "normal").chars].length;

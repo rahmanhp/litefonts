@@ -1,0 +1,76 @@
+name: Report a bug
+description: Something in Lite Fonts is broken or looks wrong.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this. Please [search open issues](https://github.com/rahmanhp/litefonts/issues) first, and keep one bug per issue.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      description: Where did it happen?
+      options:
+        - Website
+        - Lite Sans
+        - Lite Mono
+        - Lite Serif
+        - npm package or CDN
+        - ZIP download
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: In the site footer, or the package version in your package.json.
+      placeholder: "0.0.0, or @liteds/fonts 0.0.0"
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page or character
+      description: A link to the page, or the character and weight that look wrong.
+      placeholder: "https://litefonts.vercel.app/sans, or R in Lite Serif 600"
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to …
+        2. Click …
+        3. See …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or recording
+      description: Drag and drop images or a video here. Leave out anything private.
+  - type: input
+    id: environment
+    attributes:
+      label: App or browser, device and OS
+      placeholder: "Chrome 132, MacBook, macOS 15 · Light theme"
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Code snippet, console error, framework, anything that helps.
+      render: text

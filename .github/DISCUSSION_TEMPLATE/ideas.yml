@@ -1,0 +1,24 @@
+title: "[Idea]: "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share a bigger idea for Lite Fonts. Small, clear changes fit better as a [suggestion](https://github.com/rahmanhp/litefonts/issues/new?template=suggestion.yml).
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: What it is and who it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: The problem it solves or what it makes possible.
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples
+      description: Sketches, screenshots or links.

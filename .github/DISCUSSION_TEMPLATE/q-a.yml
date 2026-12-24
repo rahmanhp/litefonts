@@ -1,0 +1,20 @@
+title: ""
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [docs](https://litefonts.vercel.app/docs) first. Once you get an answer, mark it with **Mark as answer**.
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: What you are trying to do, and what you tried.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code or setup
+      description: Framework, package and version, and a short code snippet if it helps.
+      render: text

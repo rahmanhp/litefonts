@@ -1,0 +1,38 @@
+## Pick your way in
+
+- **For a website:** install the package and import one stylesheet. See [CSS](/docs/css).
+- **For Next.js or React:** the same package, imported in your layout. See [Next.js and React](/docs/react).
+- **For Figma, Office and other apps:** download the TTF files. See [Figma and desktop](/docs/desktop).
+
+## Install
+
+```bash
+npm install @liteds/fonts
+```
+
+Import the families you use, then name them in your CSS:
+
+```css
+@import "@liteds/fonts/sans.css";
+@import "@liteds/fonts/mono.css";
+
+body {
+  font-family: "Lite Sans", system-ui, sans-serif;
+}
+
+code {
+  font-family: "Lite Mono", ui-monospace, monospace;
+}
+```
+
+## The three families
+
+| Family | Made for | Styles | Page |
+| --- | --- | --- | --- |
+| Lite Sans | Interfaces and headlines | 7 weights | [See Lite Sans](/sans) |
+| Lite Mono | Code and data | 7 weights, upright and italic | [See Lite Mono](/mono) |
+| Lite Serif | Articles and long reads | 7 weights, upright and italic | [See Lite Serif](/serif) |
+
+<Callout title="Free and open">
+  The fonts use the SIL Open Font License. Use them in personal and commercial work; the [License](/license) page has the details.
+</Callout>

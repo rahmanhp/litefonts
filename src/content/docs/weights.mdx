@@ -1,0 +1,45 @@
+## Seven named weights
+
+<WeightList family="sans" />
+
+| Weight | Name |
+| --- | --- |
+| 200 | ExtraLight |
+| 300 | Light |
+| 400 | Regular |
+| 500 | Medium |
+| 600 | SemiBold |
+| 700 | Bold |
+| 800 | ExtraBold |
+
+## Any weight in between
+
+The fonts are variable, so you can use any value from 200 to 800:
+
+```css
+h1 {
+  font-weight: 560;
+}
+```
+
+## Italics
+
+Lite Mono and Lite Serif have italics in their own file. The browser loads it when the page has italic text.
+
+<FontSample family="serif" italic>The quiet hour before the city wakes</FontSample>
+
+<FontSample family="mono" italic>// returns the first match, or null</FontSample>
+
+Lite Sans has no italic yet. Browsers slant it instead when you ask for `font-style: italic`. To keep it upright, add `font-synthesis-style: none`.
+
+## Optical size
+
+Lite Serif also changes with its size: small text gets sturdier and wider, large text gets finer. Browsers do this on their own, and you can set it by hand:
+
+```css
+.quote {
+  font-variation-settings: "opsz" 72;
+}
+```
+
+The range is 7 to 72.

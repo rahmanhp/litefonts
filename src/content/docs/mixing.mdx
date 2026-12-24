@@ -1,0 +1,28 @@
+## One line box
+
+The three fonts have the same height above and below the baseline: 1.366 times the font size in total. A line with code or serif text in it is exactly as tall as the lines around it.
+
+<FontSample family="sans" size={22}>
+Add <code className="font-mono">sans.css</code> first, then <em className="font-serif">read the rest</em> when you have time.
+</FontSample>
+
+## The same size on the eye
+
+Lite Mono is drawn a little smaller than its base font and Lite Serif a little larger, so their lowercase letters come out about as tall as those of Lite Sans. You don’t need to shrink inline code:
+
+```css
+code {
+  font-family: "Lite Mono", ui-monospace, monospace;
+  font-size: 1em;
+}
+```
+
+## Good pairs
+
+- **Sans and Mono** for products, dashboards and docs.
+- **Serif and Sans** for articles: serif for the text, sans for the interface around it.
+- **Serif headlines over Sans text** for landing pages.
+
+<Callout title="Keep it to two">
+  Two families are enough for most pages, and each extra family is another download.
+</Callout>

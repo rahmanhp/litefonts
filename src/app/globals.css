@@ -1,0 +1,33 @@
+@import "tailwindcss";
+@import "../../packages/fonts/index.css";
+@import "@liteds/css";
+@import "@liteds/react/styles.css";
+
+/* Site only: smooth in-page scrolling (Next turns it off between routes, `data-scroll-behavior` on <html>). */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Lite tokens name the fonts Lite uses today; this site sets everything in its own fonts. */
+@theme {
+  --font-sans: "Lite Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Lite Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-serif: "Lite Serif", ui-serif, Georgia, serif;
+}
+
+/* Code highlighting (build time, `src/lib/highlight.tsx`): every token color is a Lite color token. */
+:root {
+  --liteds-code-foreground: var(--color-fg);
+  --liteds-code-background: transparent;
+  --liteds-code-token-keyword: var(--color-link);
+  --liteds-code-token-string: var(--color-success);
+  --liteds-code-token-string-expression: var(--color-success);
+  --liteds-code-token-constant: var(--color-warning);
+  --liteds-code-token-function: var(--color-info);
+  --liteds-code-token-parameter: var(--color-fg);
+  --liteds-code-token-comment: var(--color-fg-muted);
+  --liteds-code-token-punctuation: var(--color-fg-muted);
+  --liteds-code-token-link: var(--color-link);
+  --liteds-code-token-inserted: var(--color-success);
+  --liteds-code-token-deleted: var(--color-danger);
+}

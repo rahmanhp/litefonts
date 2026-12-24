@@ -1,0 +1,64 @@
+name: IndexNow
+
+# After Vercel reports a successful Production deployment, tells IndexNow (Bing, Yandex, Seznam, Naver…) about
+# every URL in the live sitemap so new releases are picked up quickly. Run it by hand from the Actions tab or a
+# cloud session (workflow_dispatch) to resubmit. To reuse in another project, change the two values under env:
+# SITE_URL and INDEXNOW_KEY (the key is public by design and must match public/<key>.txt).
+# Vercel names the environment "Production" (or "Production – <project>"); previews are skipped.
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  SITE_URL: https://litefonts.vercel.app
+  INDEXNOW_KEY: 290ff73bf6b2bd2299d1ebb34115bb10
+
+jobs:
+  submit:
+    name: Submit sitemap URLs
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment_status.state == 'success' && startsWith(github.event.deployment.environment, 'Production'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # On the job, so skipped Preview events never join the group; two quick deploys submit one after the other.
+    concurrency:
+      group: indexnow
+    steps:
+      - name: Check the key file is live
+        run: |
+          served=$(curl -fsS --retry 3 --retry-delay 10 "$SITE_URL/$INDEXNOW_KEY.txt" | tr -d '[:space:]')
+          if [ "$served" != "$INDEXNOW_KEY" ]; then
+            echo "::error::$SITE_URL/$INDEXNOW_KEY.txt does not serve the key (got: $served)"
+            exit 1
+          fi
+
+      - name: Read the sitemap
+        run: |
+          curl -fsS --retry 3 --retry-delay 10 "$SITE_URL/sitemap.xml" -o sitemap.xml
+          grep -o '<loc>[^<]*</loc>' sitemap.xml | sed -e 's#<loc>##' -e 's#</loc>##' > urls.txt
+          count=$(wc -l < urls.txt)
+          if [ "$count" -eq 0 ]; then
+            echo "::error::No <loc> URLs found in $SITE_URL/sitemap.xml"
+            exit 1
+          fi
+          echo "Found $count URLs"
+
+      - name: Submit to IndexNow
+        run: |
+          host=${SITE_URL#https://}
+          jq -n --arg host "$host" --arg key "$INDEXNOW_KEY" --arg keyLocation "$SITE_URL/$INDEXNOW_KEY.txt" \
+            --rawfile urls urls.txt \
+            '{host: $host, key: $key, keyLocation: $keyLocation, urlList: ($urls | split("\n") | map(select(length > 0)))}' \
+            > payload.json
+          status=$(curl -sS -o response.txt -w '%{http_code}' -X POST "https://api.indexnow.org/indexnow" \
+            -H 'Content-Type: application/json; charset=utf-8' --data @payload.json)
+          echo "IndexNow responded $status"
+          cat response.txt || true
+          case "$status" in
+            200|202) echo "Submitted $(jq '.urlList | length' payload.json) URLs" ;;
+            *) echo "::error::IndexNow rejected the submission (HTTP $status)"; exit 1 ;;
+          esac

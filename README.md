@@ -1,7 +1,6 @@
 # Lite Fonts
 
-Three font families for the Lite ecosystem: **Lite Sans**, **Lite Mono** and **Lite Serif**. This is a trial version:
-the letterforms are still under review and nothing is released yet.
+Three font families for the Lite ecosystem: **Lite Sans**, **Lite Mono** and **Lite Serif**. Nothing is released yet.
 
 Part of the Lite ecosystem with [Lite Design System](https://litedesignsystem.vercel.app),
 [Lite Icons](https://liteicons.vercel.app) and [Lite Logos](https://litelogos.vercel.app).
@@ -29,21 +28,28 @@ Part of the Lite ecosystem with [Lite Design System](https://litedesignsystem.ve
 
 Accented letters follow their base letter. All other characters keep the shapes of the base fonts.
 
-## Build
-
-Needs Python 3.
+## Use
 
 ```bash
-pip install -r requirements.txt
-python scripts/build.py   # sources/upstream → fonts (TTF and WOFF2)
-python scripts/check.py   # compares the result with the base fonts
+npm install @liteds/fonts
 ```
 
-- `sources/upstream/`: the base fonts, unmodified, as served by Google Fonts.
-- `scripts/build.py`, `scripts/edits.py`, `scripts/shapes.py`: every change, as code. The files in `fonts/` are generated; don't edit them.
+```css
+@import "@liteds/fonts/sans.css";
+
+body {
+  font-family: "Lite Sans", system-ui, sans-serif;
+}
+```
+
+## Develop
+
+The website (Next.js) and the font build (Python) live in this repository: see [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## License
 
 The fonts are licensed under the [SIL Open Font License 1.1](OFL.txt), like the fonts they are based on. You may use,
 bundle and modify them, also in commercial work; the fonts may not be sold by themselves. Manrope, JetBrains Mono and
 Literata belong to their authors, who are not involved in Lite Fonts.
+
+The website, its code and the build scripts are public to read, not open source: see [LICENSE](LICENSE).

@@ -1,0 +1,34 @@
+## Tailwind CSS v4
+
+Import the fonts and point Tailwind’s font tokens at them:
+
+```css
+@import "tailwindcss";
+@import "@liteds/fonts/index.css";
+
+@theme {
+  --font-sans: "Lite Sans", system-ui, sans-serif;
+  --font-mono: "Lite Mono", ui-monospace, monospace;
+  --font-serif: "Lite Serif", Georgia, serif;
+}
+```
+
+`font-sans`, `font-mono` and `font-serif` now use Lite Fonts, and `font-sans` is the default for the whole page.
+
+## With the Lite Design System
+
+Import the fonts next to `@liteds/css` and set the same tokens after it:
+
+```css
+@import "tailwindcss";
+@import "@liteds/fonts/index.css";
+@import "@liteds/css";
+
+@theme {
+  --font-sans: "Lite Sans", system-ui, sans-serif;
+  --font-mono: "Lite Mono", ui-monospace, monospace;
+  --font-serif: "Lite Serif", Georgia, serif;
+}
+```
+
+This website is set up this way.

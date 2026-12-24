@@ -1,0 +1,37 @@
+## Lite Sans
+
+<FeatureList family="sans" />
+
+## Lite Mono
+
+<FeatureList family="mono" />
+
+The slashed zero is the default in Lite Mono, because code mixes 0 and O all the time.
+
+## Lite Serif
+
+<FeatureList family="serif" />
+
+## Turn them on
+
+Common options have their own CSS property:
+
+```css
+.invoice-number {
+  font-variant-numeric: slashed-zero tabular-nums;
+}
+
+.label {
+  font-variant-caps: small-caps;
+}
+```
+
+Letter sets are turned on by name:
+
+```css
+.serial {
+  font-feature-settings: "ss01";
+}
+```
+
+Only one `font-feature-settings` applies at a time, so list every option you need: `"ss01", "zero"`.

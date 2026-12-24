@@ -1,0 +1,48 @@
+{
+  "name": "@liteds/fonts",
+  "version": "0.0.0",
+  "description": "Lite Sans, Lite Mono and Lite Serif: three variable font families that share one line box, as WOFF2 files split by script with ready-made CSS.",
+  "author": "Rahman Haryanto",
+  "license": "OFL-1.1",
+  "homepage": "https://litefonts.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rahmanhp/litefonts.git",
+    "directory": "packages/fonts"
+  },
+  "bugs": {
+    "url": "https://github.com/rahmanhp/litefonts/issues"
+  },
+  "keywords": [
+    "fonts",
+    "variable-fonts",
+    "typeface",
+    "sans-serif",
+    "monospace",
+    "serif",
+    "woff2",
+    "liteds"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "style": "./index.css",
+  "exports": {
+    ".": "./index.css",
+    "./index.css": "./index.css",
+    "./sans.css": "./sans.css",
+    "./mono.css": "./mono.css",
+    "./serif.css": "./serif.css",
+    "./files/*": "./files/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*.css",
+    "files",
+    "LICENSE",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

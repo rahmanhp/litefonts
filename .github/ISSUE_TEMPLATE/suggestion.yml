@@ -1,0 +1,40 @@
+name: Make a suggestion
+description: A small, clear change to something that already exists.
+title: "[Suggestion]: "
+labels: ["suggestion", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a bigger idea, or one you want to talk through first, start in [Ideas](https://github.com/rahmanhp/litefonts/discussions/categories/ideas) instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Website or docs
+        - Letterforms
+        - Languages
+        - npm package or downloads
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What's the problem?
+      description: What gets in your way today.
+      placeholder: "I set prices in Lite Sans and have to…"
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you change?
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots or examples
+      description: Mockups, or links to how other products do it.
