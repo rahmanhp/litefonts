@@ -13,7 +13,7 @@ export const contentType = "image/png";
 const PRIMARY = "#1955ff";
 const WHITE = "#ffffff";
 
-const font = (slug: FamilySlug) => readFile(join(process.cwd(), `src/data/lite-${slug}-600.ttf`));
+const font = (slug: FamilySlug) => readFile(join(process.cwd(), `packages/fonts/static/lite-${slug}-600.ttf`));
 
 /** Share image: "Lite" in each family on the brand blue, with the address below. */
 export default async function OpengraphImage() {

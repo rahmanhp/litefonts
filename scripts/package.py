@@ -82,15 +82,15 @@ def write_subset(job):
     return target.name, target.stat().st_size
 
 
-def write_static(source, target):
-    """A SemiBold TTF with basic Latin, for the share image (its renderer can't read variable fonts)."""
+def write_static(source, target, weight):
+    """A TTF of one weight with Latin, for share images (their renderer can't read variable fonts or WOFF2)."""
     font = TTFont(source)
-    location = {axis.axisTag: 72 if axis.axisTag == "opsz" else 600 for axis in font["fvar"].axes}
+    location = {axis.axisTag: 72 if axis.axisTag == "opsz" else weight for axis in font["fvar"].axes}
     font = instantiateVariableFont(font, location)
     options = Options()
     options.layout_features = ["kern"]
     subsetter = Subsetter(options)
-    subsetter.populate(unicodes=range(0x20, 0x7F))
+    subsetter.populate(unicodes=expand(SUBSETS["latin"]))
     subsetter.subset(font)
     font.save(target)
 
@@ -176,9 +176,12 @@ def main():
 
     data = ROOT / "src" / "data"
     data.mkdir(parents=True, exist_ok=True)
+    static = PACKAGE / "static"
+    static.mkdir(exist_ok=True)
     for slug, _, style, build, _, _ in FACES:
         if style == "normal":
-            write_static(ROOT / "fonts" / f"{build}.ttf", data / f"{slug}-600.ttf")
+            for weight in (400, 600):
+                write_static(ROOT / "fonts" / f"{build}.ttf", static / f"{slug}-{weight}.ttf", weight)
     names = {c: unicodedata.name(chr(ord(c)), "") for face in glyphs.values() for c in face["chars"]}
     (data / "glyphs.json").write_text(json.dumps({"faces": glyphs, "names": names}, ensure_ascii=False, separators=(",", ":")) + "\n")
     print({name: (len(face["chars"]), len(face["changed"])) for name, face in glyphs.items()})

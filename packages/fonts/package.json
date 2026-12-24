@@ -34,11 +34,13 @@
     "./mono.css": "./mono.css",
     "./serif.css": "./serif.css",
     "./files/*": "./files/*",
+    "./static/*": "./static/*",
     "./package.json": "./package.json"
   },
   "files": [
     "*.css",
     "files",
+    "static",
     "LICENSE",
     "README.md"
   ],
