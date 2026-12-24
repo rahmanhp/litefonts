@@ -8,7 +8,7 @@ export const en = {
   meta: {
     title: "Lite Fonts — Sans, Mono and Serif for interfaces",
     description:
-      "Lite Sans, Lite Mono and Lite Serif: three free variable fonts that share one line box and one set of weights. Install them from npm or download the files. Part of the Lite Design System.",
+      "Lite Sans, Lite Mono and Lite Serif: three free variable fonts that share one line box and one set of weights. Install them in a website or an app, or download the files. Part of the Lite Design System.",
     ogTitle: "Lite Fonts",
     ogDescription: "Sans, Mono and Serif that line up.",
     keywords: ["fonts", "free fonts", "variable fonts", "sans serif font", "monospace font", "serif font", "open source fonts", "ui fonts", "woff2"],
@@ -68,7 +68,7 @@ export const en = {
     code: {
       copy: "Copy code",
       copied: "Copied",
-      languages: { bash: "Terminal", tsx: "React", ts: "TypeScript", js: "JavaScript", html: "HTML", text: "Text", css: "CSS" },
+      languages: { bash: "Terminal", tsx: "React", ts: "TypeScript", js: "JavaScript", html: "HTML", "react-native": "React Native", swift: "Swift", kotlin: "Kotlin", gradle: "Gradle", xml: "XML", xaml: "XAML", csharp: "C#", powershell: "Terminal", text: "Text", css: "CSS" },
       /** Tabs on an install command; the pick is remembered for every page. */
       packageManager: "Package manager",
       packageManagers: { npm: "npm", pnpm: "pnpm", yarn: "yarn", bun: "bun" },
@@ -146,6 +146,11 @@ export const en = {
       npm: { title: "npm", text: "WOFF2 files split by script, with the CSS ready to import.", link: "Read the CSS guide" },
       react: { title: "Next.js and React", text: "Import the stylesheet in your layout. The fonts are served from your own site.", link: "Read the React guide" },
       desktop: { title: "Figma and desktop apps", text: "TTF and OTF files per weight, or variable fonts, to install on your computer.", link: "Read the desktop guide" },
+      apps: {
+        title: "iOS, Android, Windows and React Native",
+        text: "A package for each platform with the fonts inside, so an app needs no font files of its own.",
+        platforms: { swift: "Swift", android: "Android", windows: "Windows", "react-native": "React Native" },
+      },
     },
     ecosystem: {
       eyebrow: "The Lite ecosystem",
@@ -239,6 +244,17 @@ export const en = {
     },
     npm: { eyebrow: "npm", title: "@liteds/fonts", text: "WOFF2 files split by script, with ready-made CSS. The browser loads only the scripts a page uses.", docs: "Read the CSS guide" },
     install: { eyebrow: "Desktop", title: "Install on your computer", text: "Open the ZIP, select the files in the TTF folder and pick Install. Restart Figma or your app to see them.", docs: "Read the desktop guide" },
+    apps: {
+      eyebrow: "Apps",
+      title: "Packages for apps",
+      text: "Each package holds all three families in every weight. The guides show how to add one and use it.",
+      platforms: {
+        swift: { name: "LiteDSFonts", text: "Swift Package Manager, for iOS, macOS and other Apple systems", docs: "Swift guide" },
+        android: { name: "io.github.rahmanhp:liteds-fonts", text: "Maven Central, for Jetpack Compose and Views", docs: "Android guide" },
+        windows: { name: "LiteDS.Fonts", text: "NuGet, for WinUI 3", docs: "Windows guide" },
+        "react-native": { name: "@liteds/fonts-react-native", text: "npm, for Expo and React Native", docs: "React Native guide" },
+      },
+    },
   },
   notFound: {
     badge: "404",

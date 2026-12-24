@@ -39,7 +39,7 @@ function ZipButton({ href, label, primary }: { href: string; label: string; prim
   );
 }
 
-/** ZIPs with every format (all or one family), what is in them, then the npm package and how to install on a computer. */
+/** ZIPs with every format (all or one family), what is in them, then the npm package, how to install on a computer and the packages for apps. */
 export default function DownloadPage() {
   return (
     <main id="content" className="mx-auto w-full max-w-260 flex-1 px-5 pt-10 pb-20 md:px-8">
@@ -88,6 +88,21 @@ export default function DownloadPage() {
           <ArrowLink href={hrefOf("desktop")} className="text-small">
             {t.install.docs}
           </ArrowLink>
+        </Card>
+        <Card eyebrow={t.apps.eyebrow} title={t.apps.title} text={t.apps.text} className="md:col-span-6">
+          <dl className="grid gap-x-8 gap-y-4 md:grid-cols-2">
+            {Object.entries(t.apps.platforms).map(([slug, item]) => (
+              <div key={slug} className="flex flex-col gap-1 border-t border-line pt-4">
+                <dt className="font-mono text-body font-semibold wrap-anywhere text-fg">{item.name}</dt>
+                <dd className="text-body text-fg-muted">{item.text}</dd>
+                <dd>
+                  <ArrowLink href={hrefOf(slug)} className="text-small">
+                    {item.docs}
+                  </ArrowLink>
+                </dd>
+              </div>
+            ))}
+          </dl>
         </Card>
       </div>
     </main>

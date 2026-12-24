@@ -1,0 +1,66 @@
+## Install with Expo
+
+```bash
+npx expo install @liteds/fonts-react-native expo-font
+```
+
+Load the families you use before you show the app:
+
+```react-native
+import { liteMono } from "@liteds/fonts-react-native/mono";
+import { liteSans } from "@liteds/fonts-react-native/sans";
+import { useFonts } from "expo-font";
+import { Text } from "react-native";
+
+export default function App() {
+  const [loaded] = useFonts({ ...liteSans, ...liteMono });
+  if (!loaded) return null;
+  return <Text style={{ fontFamily: "LiteSans-SemiBold" }}>Invoice 1041</Text>;
+}
+```
+
+To load less, pick single weights: `useFonts({ "LiteSans-Regular": liteSans["LiteSans-Regular"] })`. Your app still includes every file of the families you import.
+
+## Install without Expo
+
+```bash
+npm install @liteds/fonts-react-native
+```
+
+Point `react-native.config.js` at the fonts:
+
+```js
+module.exports = {
+  assets: ["./node_modules/@liteds/fonts-react-native/fonts"],
+};
+```
+
+Then link them and build the app again:
+
+```bash
+npx react-native-asset
+```
+
+## Pick a weight
+
+React Native finds a font by its name, so the weight and the italic are part of `fontFamily`. The names are the same on iOS and Android.
+
+```react-native
+<Text style={{ fontFamily: "LiteSans-Bold" }}>Bold</Text>
+<Text style={{ fontFamily: "LiteSerif-Italic" }}>Italic</Text>
+<Text style={{ fontFamily: "LiteMono-MediumItalic" }}>Medium italic</Text>
+```
+
+| Weight | Upright | Italic (Mono and Serif) |
+| --- | --- | --- |
+| 200 | ExtraLight | ExtraLightItalic |
+| 300 | Light | LightItalic |
+| 400 | Regular | Italic |
+| 500 | Medium | MediumItalic |
+| 600 | SemiBold | SemiBoldItalic |
+| 700 | Bold | BoldItalic |
+| 800 | ExtraBold | ExtraBoldItalic |
+
+<Callout title="Leave out fontWeight">
+  Don’t combine these names with `fontWeight` or `fontStyle`. The system would then thicken or slant letters that already have the right shape.
+</Callout>

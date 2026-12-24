@@ -7,6 +7,8 @@ Part of the Lite ecosystem with Lite Design System (`rahmanhp/lite`), Lite Icons
 
 ## Tech Stack:
 - Fonts: Python with fontTools (`scripts/*.py`), checked with HarfBuzz and the OpenType Sanitizer
+- Packages: `@liteds/fonts` and `@liteds/fonts-react-native` (npm), `LiteDSFonts` (Swift),
+  `io.github.rahmanhp:liteds-fonts` (Android), `LiteDS.Fonts` (Windows)
 - Framework: Next.js (App Router) + TypeScript, MDX docs compiled at build time
 - Styling: Lite (`@liteds/css` tokens through Tailwind CSS v4, `@liteds/react`, `@liteds/icons-react`), set in Lite Fonts
 - Storage: LocalStorage only (`liteds:theme`, `liteds:package-manager`)

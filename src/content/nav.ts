@@ -21,11 +21,20 @@ export const DOCS: NavGroup[] = [
   {
     label: "Getting started",
     pages: [
-      { slug: "", label: "Overview", title: "Getting started", description: "Add Lite Sans, Lite Mono and Lite Serif to a website, a React app or your computer.", ready: true },
+      { slug: "", label: "Overview", title: "Getting started", description: "Add Lite Sans, Lite Mono and Lite Serif to a website, an app or your computer.", ready: true },
       { slug: "css", label: "CSS", title: "Using CSS", description: "Import the stylesheets from npm, link them from the CDN, or host the files yourself.", ready: true },
       { slug: "react", label: "Next.js and React", title: "Using Next.js and React", description: "Import the stylesheet once in your layout. No font component or loader is needed.", ready: true },
       { slug: "tailwind", label: "Tailwind CSS", title: "Using Tailwind CSS", description: "Point Tailwind’s font tokens at Lite Fonts, on their own or together with the Lite Design System.", ready: true },
       { slug: "desktop", label: "Figma and desktop", title: "Using Figma and desktop apps", description: "Install the TTF files on your computer to use them in Figma, Office and other apps.", ready: true },
+    ],
+  },
+  {
+    label: "Apps",
+    pages: [
+      { slug: "swift", label: "Swift", title: "Using Swift", description: "Add Lite Fonts to an iPhone, iPad or Mac app with Swift Package Manager, for SwiftUI, UIKit and AppKit.", ready: true },
+      { slug: "android", label: "Android", title: "Using Android", description: "Add Lite Fonts to a Jetpack Compose app from Maven Central, or use them in Views.", ready: true },
+      { slug: "windows", label: "Windows", title: "Using Windows", description: "Add Lite Fonts to a WinUI 3 app from NuGet, in XAML and C#.", ready: true },
+      { slug: "react-native", label: "React Native", title: "Using React Native", description: "Load Lite Fonts in an Expo app, or link the files in an app without Expo.", ready: true },
     ],
   },
   {
@@ -49,7 +58,7 @@ export const DOCS: NavGroup[] = [
 
 /** Site pages: `/<slug>`, without the sidebar. Their pager follows this order. */
 export const PAGES: NavPage[] = [
-  { slug: "download", label: "Download", description: "Variable TTF files of Lite Sans, Lite Mono and Lite Serif for Figma, Office and other desktop apps, and the npm package for websites.", ready: true },
+  { slug: "download", label: "Download", description: "Variable TTF files of Lite Sans, Lite Mono and Lite Serif for Figma, Office and other desktop apps, and packages for websites, iOS, Android, Windows and React Native.", ready: true },
   { slug: "license", label: "License", description: "The fonts are free and open under the SIL Open Font License. The website and its code are not.", ready: true },
   { slug: "terms", label: "Terms of use", description: "These terms cover the Lite Fonts website. The License page covers the fonts.", ready: true },
   { slug: "privacy", label: "Privacy & cookies", description: "Lite Fonts collects as little as possible: no account, no ads and no tracking cookies.", ready: true },

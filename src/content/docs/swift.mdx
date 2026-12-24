@@ -1,0 +1,70 @@
+## Install
+
+Needs iOS 16, macOS 13, tvOS 16, watchOS 9 or visionOS 1 or later. In Xcode, choose **File → Add Package Dependencies** and paste the URL of the repository:
+
+```text
+https://github.com/rahmanhp/litefonts
+```
+
+Or add it to your `Package.swift`:
+
+```swift
+dependencies: [
+  .package(url: "https://github.com/rahmanhp/litefonts", from: "%VERSION%"),
+],
+targets: [
+  .target(name: "MyApp", dependencies: [
+    .product(name: "LiteDSFonts", package: "litefonts"),
+  ]),
+]
+```
+
+You don’t have to list the fonts in `Info.plist`. They load the first time you use one.
+
+## SwiftUI
+
+Set a size, and a weight if you need one. The text still grows and shrinks with the text size people pick on their device.
+
+```swift
+import LiteDSFonts
+import SwiftUI
+
+struct Invoice: View {
+  var body: some View {
+    VStack(alignment: .leading) {
+      Text("Invoice 1041").font(.liteSans(size: 22, weight: .semibold, relativeTo: .title2))
+      Text("INV-1041-B").font(.liteMono(size: 15))
+      Text("Thank you for your order.").font(.liteSerif(size: 17).italic())
+    }
+  }
+}
+```
+
+| Parameter | Type | Default |
+| --- | --- | --- |
+| `size` | `CGFloat` | required |
+| `weight` | `Font.Weight` | `.regular` |
+| `relativeTo` | `Font.TextStyle` | `.body` |
+
+To use one font in the whole app, set it on the root view:
+
+```swift
+ContentView().font(.liteSans(size: 17))
+```
+
+## UIKit and AppKit
+
+`UIFont` and `NSFont` have the same three functions. Their size is fixed; in UIKit, scale it with `UIFontMetrics`.
+
+```swift
+label.font = UIFontMetrics(forTextStyle: .body).scaledFont(for: .liteSans(size: 17, weight: .medium)) // UIKit
+field.font = .liteMono(size: 13, italic: true) // AppKit
+```
+
+## Weights
+
+The fonts go from 200 to 800, so `.ultraLight` and `.thin` both give ExtraLight, and `.heavy` and `.black` both give ExtraBold.
+
+<Callout title="Using a font by its name">
+  Call `LiteFont.register()` when your app starts, then use the family names “Lite Sans”, “Lite Mono” and “Lite Serif”, for example with `Font.custom`.
+</Callout>

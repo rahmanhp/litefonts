@@ -3,9 +3,10 @@
 | Layer      | Tool       | Command             | What it covers |
 | ---------- | ---------- | ------------------- | -------------- |
 | Fonts      | fontTools  | `scripts/check.py`  | Coverage, widths, metrics, names, features, OpenType Sanitizer |
+| Native     | XCTest, JUnit, a WinUI app | `native.yml` | Every weight and italic measured on macOS, iOS, Android and Windows |
 | Lint       | ESLint     | `npm run lint`      | Next.js and React rules |
 | Types      | TypeScript | `npm run typecheck` | Whole project |
-| Unit       | Vitest     | `npm test`          | Release tooling, SEO files, the package files, character data and the nav tree |
+| Unit       | Vitest     | `npm test`          | Release tooling, SEO files, the package files, the native packages, character data and the nav tree |
 | End-to-end | Playwright | `npm run test:e2e`  | Every route, the type tester, character viewer, search, SEO files, accessibility (desktop + mobile) |
 
 E2e runs in GitHub Actions (`.github/workflows/ci.yml`), next to lint, typecheck, unit tests and build:

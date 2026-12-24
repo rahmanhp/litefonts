@@ -46,6 +46,7 @@ npm run dev    # http://localhost:3000
 | `npm run checkpoint` | Push `dev`, merge it into `staging`, push `staging` |
 | `npm run deploy` | After Rahman's OK on `staging`: merge `staging` into `main` and push |
 | `npm run release` | Bump the version (`commit-and-tag-version`) and push `dev` |
+| `npm run native:build` | Copies the fonts into the Swift, Android, Windows and React Native packages (committed) |
 | `npm run downloads` | The ZIPs (TTF, OTF, WOFF2, variable) in `public/downloads/` (git-ignored); run by `prebuild` |
 
 ## Building the fonts
@@ -58,6 +59,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/static.py    # fonts → fonts/static (one TTF, OTF and WOFF2 per weight)
 .venv/bin/python scripts/check.py     # compares the result with the base fonts
 .venv/bin/python scripts/package.py   # fonts → packages/fonts and src/data
+npm run native:build                  # fonts → native and packages/fonts-react-native
 ```
 
 - `build.py` holds the settings and the changes per family, `edits.py` and `shapes.py` the drawing helpers. A shape is
@@ -120,7 +122,7 @@ node deploy.js preview [target-version]
   node deploy.js release "chore: release 0.0.1" 0.0.1
   ```
 
-- `release` bumps `package.json`, `package-lock.json`, `packages/fonts/package.json` and `src/lib/site.ts`,
+- `release` bumps `package.json`, `package-lock.json`, `packages/*/package.json` and `src/lib/site.ts`,
   where `scripts/version-file.js` also sets `releaseDate` to today in Asia/Jakarta. `releaseDate` is the day of the push to `main` (and the sitemap's
   `lastModified`); if `deploy` runs on another day, fix it first.
 - **First release (0.0.0):** `package.json` is already at 0.0.0, so there is nothing to bump. Set `releaseDate` in
@@ -134,11 +136,28 @@ node deploy.js preview [target-version]
 - `deploy` runs only after his OK: it merges the pushed `staging` into `main` with a merge commit and pushes it, so
   only what was tested and reviewed ships; the push to `main` triggers Vercel. `main` content always equals `dev` right after a deploy.
 
-## npm package
+## Native packages (`native/`)
 
-`packages/fonts` is `@liteds/fonts`: stylesheets, WOFF2 files and the font license. Publish only after Rahman's go, from
-`main` after the deploy, by dispatching "Publish npm packages" (dry run first). It uses Trusted Publishing (OIDC). The
-package is new, so its first publish needs what Lite Logos's DEVELOPMENT.md describes: a short-lived token that Rahman
+| Package | Where | Fonts |
+| ------- | ----- | ----- |
+| `LiteDSFonts` | `Package.swift` (repo root), `native/apple` | Variable |
+| `io.github.rahmanhp:liteds-fonts` | `native/android/fonts` | One TTF per weight: Android reads variable fonts from version 8, the package starts at 6 |
+| `LiteDS.Fonts` | `native/windows/LiteDS.Fonts` | Variable; upright and italic in one `.ttc`, because WinUI looks for italics in the same file only |
+
+- `scripts/build-native.ts` writes the font files and the Kotlin lists; a unit test fails when they are stale. The version
+  is the one in `package.json`: Gradle and MSBuild read it, and Swift uses the release tag.
+- `native.yml` tests all three when their files change: it measures text in every weight and saves a picture of every font
+  (artifacts `sample-*`). The cloud sandbox can run the Android tests and the Windows compile, not Swift or WinUI.
+- Publish after the deploy: Actions → **Publish native packages** on `main`, *Dry run* first. Maven Central needs the four
+  secrets of the `release` environment; NuGet uses Trusted Publishing. Swift has no publish step: it is out as soon as the
+  release tag exists.
+
+## npm packages
+
+`packages/fonts` is `@liteds/fonts`: stylesheets, WOFF2 files and the font license. `packages/fonts-react-native` is
+`@liteds/fonts-react-native`: a TTF per weight and their list for expo-font. Publish only after Rahman's go, from
+`main` after the deploy, by dispatching "Publish npm packages" (dry run first). It uses Trusted Publishing (OIDC). Both
+packages are new, so their first publish needs what Lite Logos's DEVELOPMENT.md describes: a short-lived token that Rahman
 saves as the `NPM_TOKEN` secret for one run, then a trusted publisher, then the token removed.
 
 ## Vercel

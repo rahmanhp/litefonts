@@ -1,0 +1,55 @@
+## Install
+
+Needs WinUI 3 with Windows App SDK 1.8 or later, .NET 8 or later and Windows 10 1809 or later. Add the package from NuGet:
+
+```powershell
+dotnet add package LiteDS.Fonts
+```
+
+The font files are copied into your app when you build it. Nobody has to install them.
+
+## Add the resources
+
+Merge `LiteFontResources` in `App.xaml`:
+
+```xaml
+<Application.Resources>
+    <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            <fonts:LiteFontResources xmlns:fonts="using:LiteDS.Fonts" />
+        </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+</Application.Resources>
+```
+
+Then use `LiteSans`, `LiteMono` and `LiteSerif` anywhere:
+
+```xaml
+<TextBlock Text="Invoice 1041" FontFamily="{StaticResource LiteSans}" FontWeight="SemiBold" />
+<TextBlock Text="INV-1041-B" FontFamily="{StaticResource LiteMono}" />
+<TextBlock Text="Thank you for your order." FontFamily="{StaticResource LiteSerif}" FontStyle="Italic" />
+```
+
+## In code
+
+`LiteFonts` has the same families for C# and `x:Bind`:
+
+```csharp
+using LiteDS.Fonts;
+using Microsoft.UI.Text;
+
+var title = new TextBlock { Text = "Invoice 1041", FontFamily = LiteFonts.Sans, FontWeight = FontWeights.SemiBold };
+```
+
+## In the whole app
+
+WinUI controls read their font from `ContentControlThemeFontFamily`. Set it next to the merged dictionaries in `App.xaml`:
+
+```xaml
+<FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///LiteDS.Fonts/LiteSans.ttf#Lite Sans</FontFamily>
+```
+
+## Weights
+
+The fonts are variable, so every `FontWeight` from 200 to 800 works, also values in between. Lite Serif also has shapes for small and large text, and Windows picks them by the font size.

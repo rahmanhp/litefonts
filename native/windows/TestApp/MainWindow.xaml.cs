@@ -20,7 +20,11 @@ public sealed partial class MainWindow : Window
 {
     private readonly List<string> problems = [];
 
-    public MainWindow() => InitializeComponent();
+    public MainWindow()
+    {
+        InitializeComponent();
+        AppWindow.Resize(new Windows.Graphics.SizeInt32(1400, 700));
+    }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
@@ -29,6 +33,7 @@ public sealed partial class MainWindow : Window
             Weights();
             Expect("StaticResource", FromResource.ActualWidth, 835);
             Expect("x:Bind", FromCode.ActualWidth, 835);
+            Expect("The font of every control", Control.ActualWidth, 802.5);
             await TakeSample();
             App.Finish(problems.Count == 0 ? null : string.Join(Environment.NewLine, problems));
         }
@@ -50,7 +55,8 @@ public sealed partial class MainWindow : Window
         return text.DesiredSize.Width;
     }
 
-    /// <summary>The widths HarfBuzz measures in the font files, so every weight and the real italics are found.</summary>
+    /// <summary>The widths HarfBuzz measures in the font files, so every weight and the real italics are found.
+    /// Windows also sets the optical size of Lite Serif: at 100px it is at its largest, 72.</summary>
     private void Weights()
     {
         var expected = new (string Name, FontFamily Family, FontStyle Style, double[] Widths)[]
@@ -58,8 +64,8 @@ public sealed partial class MainWindow : Window
             ("Sans", LiteFonts.Sans, FontStyle.Normal, [770.35, 802.5, 835, 867.1]),
             ("Mono", LiteFonts.Mono, FontStyle.Normal, [884.25, 884.25, 884.25, 884.25]),
             ("Mono Italic", LiteFonts.Mono, FontStyle.Italic, [884.25, 884.25, 884.25, 884.25]),
-            ("Serif", LiteFonts.Serif, FontStyle.Normal, [822.9, 875.25, 910.45, 969.15]),
-            ("Serif Italic", LiteFonts.Serif, FontStyle.Italic, [789.9, 828.6, 871.65, 943.5]),
+            ("Serif", LiteFonts.Serif, FontStyle.Normal, [777.55, 850.4, 889, 953.55]),
+            ("Serif Italic", LiteFonts.Serif, FontStyle.Italic, [746.95, 814.8, 857, 927.15]),
         };
         foreach (var (name, family, style, widths) in expected)
         {

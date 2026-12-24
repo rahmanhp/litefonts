@@ -6,6 +6,7 @@
   <Grid Loaded="OnLoaded">
     <TextBlock x:Name="FromResource" Text="Hamburgefonstiv" FontSize="100" FontFamily="{StaticResource LiteSans}" FontWeight="SemiBold" HorizontalAlignment="Left" />
     <TextBlock x:Name="FromCode" Text="Hamburgefonstiv" FontSize="100" FontFamily="{x:Bind fonts:LiteFonts.Sans}" FontWeight="SemiBold" HorizontalAlignment="Left" />
+    <Button x:Name="Control" Content="Hamburgefonstiv" FontSize="100" Padding="0" BorderThickness="0" HorizontalAlignment="Left" />
     <StackPanel x:Name="Sample" Background="White" Padding="24" HorizontalAlignment="Left" VerticalAlignment="Top" />
   </Grid>
 </Window>

@@ -5,6 +5,9 @@ import type { PageNavItem } from "@liteds/react/page-nav";
 import type { ReactNode } from "react";
 import { isValidElement } from "react";
 
+/** Stands for the current version in the code of a docs page, so install snippets never go stale. */
+export const VERSION_MARK = "%VERSION%";
+
 /** Plain text of rendered MDX children, for heading ids. */
 export function textOf(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node);

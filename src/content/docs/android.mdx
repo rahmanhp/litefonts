@@ -1,0 +1,65 @@
+## Install
+
+Needs Jetpack Compose 1.9 or later and Android 6.0 (API 23) or later. Add the package from Maven Central to your module’s `build.gradle.kts`:
+
+```gradle
+dependencies {
+    implementation("io.github.rahmanhp:liteds-fonts:%VERSION%")
+}
+```
+
+## Jetpack Compose
+
+`LiteFonts` has the three families. Pick a weight and style as with any other font.
+
+```kotlin
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import liteds.fonts.LiteFonts
+
+@Composable
+fun Invoice() {
+    Text("Invoice 1041", fontFamily = LiteFonts.Sans, fontWeight = FontWeight.SemiBold)
+    Text("INV-1041-B", fontFamily = LiteFonts.Mono)
+    Text("Thank you for your order.", fontFamily = LiteFonts.Serif, fontStyle = FontStyle.Italic)
+}
+```
+
+## In the whole app
+
+Put the family in the typography of your Material theme:
+
+```kotlin
+val base = Typography()
+val typography = Typography(
+    titleLarge = base.titleLarge.copy(fontFamily = LiteFonts.Sans),
+    bodyLarge = base.bodyLarge.copy(fontFamily = LiteFonts.Sans),
+    labelLarge = base.labelLarge.copy(fontFamily = LiteFonts.Sans),
+)
+
+MaterialTheme(typography = typography) { App() }
+```
+
+With the components of the Lite Design System, one line is enough:
+
+```kotlin
+LiteMaterialTheme(fontFamily = LiteFonts.Sans) { App() }
+```
+
+## Views
+
+Every weight is also a font resource, such as `@font/lite_sans_semibold` or `@font/lite_mono_italic`:
+
+```xml
+<TextView
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:fontFamily="@font/lite_sans_semibold"
+    android:text="Invoice 1041" />
+```
+
+## App size
+
+The package has one TTF file per weight, because Android can’t read variable fonts before version 8. Turn on `isMinifyEnabled` and `isShrinkResources` for your release build, and Android removes the families you don’t use.

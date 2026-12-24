@@ -135,6 +135,17 @@ export function Use() {
           <Code code={`import "${SITE.package}/sans.css";`} language="tsx" className="mt-2" />
         </UseCard>
         <UseCard icon={<DownloadStrokeIcon />} title={t.use.desktop.title} text={t.use.desktop.text} link={t.use.desktop.link} href={hrefOf("desktop")} />
+        <div className={cn(CARD, "lg:col-span-3")}>
+          <h3 className="text-h5 font-semibold text-fg">{t.use.apps.title}</h3>
+          <p className="text-small text-fg-muted">{t.use.apps.text}</p>
+          <div className="flex flex-wrap gap-x-6 gap-y-3 pt-2">
+            {Object.entries(t.use.apps.platforms).map(([slug, name]) => (
+              <ArrowLink key={slug} href={hrefOf(slug)} className="text-small">
+                {name}
+              </ArrowLink>
+            ))}
+          </div>
+        </div>
       </div>
     </HomeSection>
   );
