@@ -743,6 +743,7 @@ def redraw_serif(font):
     # Marks and quotes are balls by design; only strokes of letters and figures get the flat cut.
     keep = ("quote", "hook", "comma", "caron", "breve", "uni02", "uni03", "uni1FF", "integral", "section", "partialdiff", "semicolon", "florin", "omega")
     balls = {"kappa": (27, 34, 1, "stem"), "lambda": (32, 22, -1, "arch")}  # find_ball sees these two back to front
+    balls |= {"uni20BA": (4, 40, -1, "neck"), "uni20BA.osf": (40, 30, -1, "neck")}
     cut = []
     for name in [] if angle else simple(font):  # the italic already ends its strokes with a slanted cut
         if name.startswith(keep) or "horn" in name:

@@ -112,11 +112,11 @@ def cut_ball(points, found):
     away = 1 if bottom > ey else -1
     nx, ny, _ = points[neck]
     px = ex + side * width
-    if not inside and abs(nx - px) < 0.2 * width:
+    if inside == "neck":
         px = nx  # the cut meets the stroke where the ball began
     py = ey + away * width * 0.06
     new = [(ex, ey, 1), (ex, ey + away * width * 0.22, 1), (px, py, 1)]
-    if inside:  # one even curve, without the hollow where the ball began
+    if inside in ("arch", "stem"):  # one even curve, without the hollow where the ball began
         (x0, y0, _), (x1, y1, _) = points[neck + 2 : neck + 4]
         if inside == "arch":
             corner = px, y1 + (y0 - y1) * (px - x1) / (x0 - x1)
