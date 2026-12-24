@@ -45,3 +45,8 @@ test("an English page loads only Latin font files", async ({ page }) => {
   expect(files.length).toBeGreaterThan(0);
   expect(files.filter((file) => !/^lite-(sans|mono)-(latin|symbols)\./.test(file))).toEqual([]);
 });
+
+test("code blocks are set in Lite Mono", async ({ page }) => {
+  await openPage(page, "/download");
+  await expect(page.locator("pre code").first()).toHaveCSS("font-family", /^"Lite Mono"/);
+});

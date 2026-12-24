@@ -13,6 +13,8 @@ html {
   --font-sans: "Lite Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Lite Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --font-serif: "Lite Serif", ui-serif, Georgia, serif;
+  /* The font of a plain <code>; without it, highlighted code falls back to the system's. */
+  --default-mono-font-family: var(--font-mono);
 }
 
 /* Code highlighting (build time, `src/lib/highlight.tsx`): every token color is a Lite color token. */
