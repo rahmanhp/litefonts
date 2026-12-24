@@ -16,7 +16,7 @@ const PER_UNIT = SIZE / UNITS_PER_EM;
 
 type Metrics = { width: number; left: number; right: number };
 
-/** Width and side spaces of a character in font units, once its font file has loaded. */
+/** Width and side spaces of a character in font units, once its font file has loaded. `font` is set at one pixel per unit. */
 function useMetrics(char: string, font: string) {
   const [metrics, setMetrics] = useState<Metrics | null>(null);
   useEffect(() => {
@@ -26,8 +26,7 @@ function useMetrics(char: string, font: string) {
       if (!current || !context) return;
       context.font = font;
       const box = context.measureText(char);
-      const units = (pixels: number) => Math.round(pixels / PER_UNIT);
-      setMetrics({ width: units(box.width), left: units(-box.actualBoundingBoxLeft), right: units(box.width - box.actualBoundingBoxRight) });
+      setMetrics({ width: Math.round(box.width), left: Math.round(-box.actualBoundingBoxLeft), right: Math.round(box.width - box.actualBoundingBoxRight) });
     }, () => {});
     return () => {
       current = false;
@@ -53,7 +52,7 @@ export function CharacterViewer({ family, faces, names }: { family: FamilySlug; 
   const characters = useMemo(() => charactersOf(face, group), [face, group]);
   const changed = useMemo(() => new Set(face.changed), [face]);
   const char = characters.includes(picked) ? picked : characters[0]!;
-  const metrics = useMetrics(char, `${style} ${weight} ${SIZE}px "${name}"`);
+  const metrics = useMetrics(char, `${style} ${weight} ${UNITS_PER_EM}px "${name}"`);
 
   const half = metrics ? (metrics.width * PER_UNIT) / 2 : null;
   const guides = [

@@ -17,13 +17,15 @@ Part of the Lite ecosystem with [Lite Design System](https://litedesignsystem.ve
 
 - One line box for the three families, and x-heights brought close together, so they mix in one line of text.
 - Lite Sans: round dots and new commas and quotes; a tailed `l`; a `Q` with an upright tail; an `M` and a `W` that meet
-  partway; a `G` with a spur; a `t` with a slanted top; a six-arm asterisk. Optional: a capital `I` with bars (`ss01`),
+  partway; a `G` with a spur; a `t` with a slanted top; a six-arm asterisk; a short tail on `a` and `y`; a flat foot on
+  `g`; flat cuts on `c e s C G S 3 5`; a longer leg on `R`; straight stems on `6` and `9`. Optional: a capital `I` with bars (`ss01`),
   a one-storey `a` (`ss02`) and a slashed zero (`zero`). Regular is the default weight; the `fl` and `ffl` ligatures are
   gone, because the new `l` reads better on its own.
 - Lite Mono: a slashed zero by default (the old zero is `ss01`), an `r` with a foot, round commas and quotes, and `Q`,
-  `M`, `W`, `t` and asterisk drawn like the ones in Lite Sans.
-- Lite Serif: flat cuts instead of ball terminals (`a c f g r y J 2 3 6 ?` and their relatives), straight legs on `R` and
-  `K`, a `Q` with an upright tail and a slashed zero. The italic changes only `Q`, `R` and the zero.
+  `M`, `W`, `t` and asterisk drawn like the ones in Lite Sans. Rounder curves on `b c d e g h n o p q u` and
+  `C D G O U`, a tail on `a` and `y`, and a plain `7`.
+- Lite Serif: flat cuts instead of ball terminals (`a c f g r y J 2 3 6 ?` and their relatives), an `e` with a
+  rising bar, straight legs on `R` and `K`, a `Q` with an upright tail and a slashed zero. The italic changes only `Q`, `R` and the zero.
 - Interface symbols where the base font lacks them: ↖ ↗ ↘ ↙ ⌘ ⌥ ⇧ ⌃ ↵ ⏎ ⌫ ✓ ✕.
 
 Accented letters follow their base letter. All other characters keep the shapes of the base fonts.

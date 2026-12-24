@@ -7,7 +7,7 @@ import ots
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
-from build import ASCENT, DESCENT, DIAGONALS, FONTS, OUT, SYMBOLS, UPM, UPSTREAM, WEIGHTS
+from build import ASCENT, DESCENT, DIAGONALS, FONTS, OUT, SYMBOLS, UPM, UPSTREAM, WEIGHTS, variants
 
 
 def shape(path, text, features=None, variations=None):
@@ -55,7 +55,7 @@ def check(spec):
     scale = UPM / spec["em"]
     changed = {n for n in font.getGlyphOrder() if n not in base["glyf"].glyphs}
     if spec["family"] == "Lite Sans":
-        changed |= {"l", "lacute", "uni013C", "lcommaaccent", "ldot", "lslash"}
+        changed |= {name for letter in "al" for name in variants(font, letter)} | {"lslash"}  # both got a tail
     if spec["family"] == "Lite Serif":
         changed.add("Q")
     for axis in font["fvar"].axes:

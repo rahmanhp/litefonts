@@ -446,8 +446,8 @@ def variants(font, letter):
     return [n for n in dict.fromkeys(names) if not font["glyf"][n].isComposite()]
 
 
-def redraw_part(font, letter, part, edit):
-    """Edits one contour of a letter, in the letter and in its accented forms.
+def redraw_part(font, letter, part, edit, wider=None):
+    """Edits one contour of a letter, in the letter and in its accented forms. wider(location) adds to the width.
 
     edit(points, axes, location) returns contours. The x offset of the contour in an accented form is taken out first.
     """
@@ -462,7 +462,7 @@ def redraw_part(font, letter, part, edit):
                 def apply(contours, advance, axes, location, i=i, dx=dx):
                     points = [(x - dx, y, on) for x, y, on in contours[i]]
                     new = [[(x + dx, y, on) for x, y, on in c] for c in edit(points, axes, location)]
-                    return contours[:i] + new + contours[i + 1 :], advance
+                    return contours[:i] + new + contours[i + 1 :], advance + (wider(location) if wider else 0)
 
                 redraw(font, name, apply)
                 done.append(name)
@@ -580,6 +580,56 @@ def redraw_sans(font):
         redraw(font, name, one_storey, f"{name}.ss02")
         alternates[name] = f"{name}.ss02"
     add_feature(font, "ss02", alternates, "One-storey a")
+    redraw_sans_frequent(font)
+
+
+def redraw_sans_frequent(font):
+    """Lite Sans, the most used letters: flat cuts, flat tails, a longer leg for the R, straight stems for 6 and 9."""
+    drawn = set(simple(font))  # the tabular figures may be built from the others
+    figures = [n for n in ("three.tf", "five.tf") if n in drawn]
+    names = [n for letter in "acesCGS35" for n in variants(font, letter)] + figures
+    for name in dict.fromkeys(names):
+        pairs = [edits.flat_cuts(c) for c in contours_at(Outline.read(font, name), None)[0]]
+        if any(pairs):
+            redraw(font, name, lambda cs, w, a, l, pairs=pairs: ([edits.cut_flat(c, p) for c, p in zip(cs, pairs)], w))
+
+    outer = 0 if len(contours_at(Outline.read(font, "a"), None)[0][0]) == 36 else 1
+    length = lambda location: 0.55 * _bar(font, location) + 70
+    tail = lambda p, a, l: [edits.foot_tail(p, 30, 31, _bar(font, l) * 0.9, 45, length(l))]
+    redraw_part(font, "a", outer, tail, wider=lambda l: length(l) - 45)
+    tail = lambda p, a, l: [edits.y_tail(p, (0, 1), (9, 8), 0.95 * _bar(font, l), 120, 300)]
+    redraw_part(font, "y", 0, tail)
+
+    def flat_foot(points, axes, location):
+        left = points[4][0] + 20
+        low, high = points[0][1], points[8][1]
+        return [
+            [
+                (x, low, on) if i in (1, 2, 3) else (x, high, on) if i in (6, 7) else (left, low, 1) if i == 4 else (left, high, 1) if i == 5 else (x, y, on)
+                for i, (x, y, on) in enumerate(points)
+            ]
+        ]
+
+    redraw_part(font, "g", 0, flat_foot)
+
+    def leg(points, axes, location):
+        w = points[3][0] - points[0][0]
+        return [edits.move(edits.move(points, {1, 2}, dx=-200), {0}, dx=-0.17 * w)]
+
+    redraw_part(font, "R", 1, leg)
+    redraw_part(font, "R", 0, lambda p, a, l: [edits.move(p, {12}, dy=p[13][1] - p[12][1])])  # the old leg hid this step
+    for name in ("six", "six.tf", "nine", "nine.tf"):
+        if name not in drawn:
+            continue
+
+        def straight(contours, advance, axes, location, name=name):
+            nine = name.startswith("nine")
+            shape, counter = edits.turned(contours) if nine else contours
+            box_ = edits.span(shape)
+            new = edits.straight_six(shape, counter, box_[1] + 1470)
+            return edits.turned(new) if nine else new, advance
+
+        redraw(font, name, straight)
 
 
 def redraw_mono(font):
@@ -589,6 +639,31 @@ def redraw_mono(font):
 
     def lean(contour):
         return [(x + y * angle, y, on) for x, y, on in contour]
+
+    def upright(contour):
+        return [(x - y * angle, y, on) for x, y, on in contour]
+
+    # Rounder bowls and shoulders: JetBrains Mono has long straight sides here.
+    sides = {"b": 1, "p": 1, "d": -1, "g": -1, "q": -1}
+    for letter in "bcdeghnopquCDGOU":
+        for name in variants(font, letter):
+            found = [upright(c) for c in contours_at(Outline.read(font, name), None)[0]]
+            kept = [edits.straight_sides(c, sides.get(letter, 0)) for c in found]
+            limit = 97 if letter.islower() else 200
+            redraw(font, name, lambda cs, w, a, l, kept=kept, limit=limit: ([lean(edits.rounder(upright(c), k, limit)) for c, k in zip(cs, kept)], w))
+
+    corners = (16, 17) if angle else (22, 23)
+    foot_a = lambda p, a, l: [lean(edits.foot_tail(upright(p), *corners, 0.95 * _bar(font, l), 40, 105))]
+    redraw_part(font, "a", 0, foot_a)
+    if not angle:
+        redraw_part(font, "y", 0, lambda p, a, l: [edits.y_tail(p, (0, 1), (13, 12), 1.0 * _bar(font, l), 150, 300)])
+
+    def seven(contours, advance, axes, location):
+        (x, _, _), (_, y, _) = contours[0][4], contours[0][2]
+        plain = [(x + (y - contours[0][4][1]) * angle, y, 1)] * 3
+        return [contours[0][:2] + plain + contours[0][5:]], advance
+
+    redraw(font, "seven", seven)
 
     def q(contours, advance, axes, location):
         o = contours_at(Outline.read(font, "O"), axes)[0]
@@ -669,6 +744,26 @@ def redraw_serif(font):
         return o + [shapes.poly([(x + y * angle, y) for x, y in tail])], width
 
     redraw(font, "Q", q)
+    if not angle:  # the bar of the e rises to the right
+
+        plain = contours_at(Outline.read(font, "e"), None)[0]
+        curve, right, left = plain[0][17], plain[0][15], plain[0][16]
+        top_left, top_right = plain[1][0], plain[1][1]
+        for name in variants(font, "e"):
+            where = {(round(x), round(y)): (i, j) for i, c in enumerate(contours_at(Outline.read(font, name), None)[0]) for j, (x, y, _) in enumerate(c)}
+            spots = [where.get((round(p[0]), round(p[1]))) for p in (curve, right, left, top_left, top_right)]
+            assert all(spots), name
+
+            def tilt(contours, advance, axes, location, spots=spots):
+                curve, right, left, top_left, top_right = (contours[i][j] for i, j in spots)
+                drop = 0.6 * (curve[1] - left[1])
+                upper = drop * (top_right[0] - top_left[0]) / (right[0] - left[0])  # keeps the two edges parallel
+                for (i, j), dy in ((spots[2], drop), (spots[3], upper)):
+                    contours[i] = edits.move(contours[i], {j}, dy=dy)
+                return contours, advance
+
+            redraw(font, name, tilt)
+
     if angle:
         redraw_part(font, "R", 0, lambda p, a, l: [edits.straight_leg(p, (32, 33), (50, 49))] if len(p) == 55 else [p])
     else:
