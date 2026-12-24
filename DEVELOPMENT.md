@@ -46,7 +46,7 @@ npm run dev    # http://localhost:3000
 | `npm run checkpoint` | Push `dev`, merge it into `staging`, push `staging` |
 | `npm run deploy` | After Rahman's OK on `staging`: merge `staging` into `main` and push |
 | `npm run release` | Bump the version (`commit-and-tag-version`) and push `dev` |
-| `npm run downloads` | The TTF ZIPs in `public/downloads/` (git-ignored); run by `prebuild` |
+| `npm run downloads` | The ZIPs (TTF, OTF, WOFF2, variable) in `public/downloads/` (git-ignored); run by `prebuild` |
 
 ## Building the fonts
 
@@ -55,12 +55,15 @@ Needs Python 3.
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/build.py     # sources/upstream → fonts (TTF and WOFF2)
+.venv/bin/python scripts/static.py    # fonts → fonts/static (one TTF, OTF and WOFF2 per weight)
 .venv/bin/python scripts/check.py     # compares the result with the base fonts
 .venv/bin/python scripts/package.py   # fonts → packages/fonts and src/data
 ```
 
 - `build.py` holds the settings and the changes per family, `edits.py` and `shapes.py` the drawing helpers. A shape is
   edited at every end of the weight and optical size axes, so all weights in between follow.
+- `static.py` cuts the variable fonts at each weight, removes overlaps and turns the curves into cubic ones for the OTF.
+  Lite Serif is cut at its default optical size.
 - `package.py` splits each font by script (Latin, extended Latin, Vietnamese, Greek, Cyrillic, symbols), writes the
   stylesheets, the data of the character viewer and the static fonts of the share image.
 - Commit the generated files with the change. Bump the font version (`VERSION` in `build.py`) with the release.

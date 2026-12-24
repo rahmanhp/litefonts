@@ -39,7 +39,7 @@ function ZipButton({ href, label, primary }: { href: string; label: string; prim
   );
 }
 
-/** ZIPs with the TTF files (all or one family), then the npm package and how to install on a computer. */
+/** ZIPs with every format (all or one family), what is in them, then the npm package and how to install on a computer. */
 export default function DownloadPage() {
   return (
     <main id="content" className="mx-auto w-full max-w-260 flex-1 px-5 pt-10 pb-20 md:px-8">
@@ -68,6 +68,16 @@ export default function DownloadPage() {
             <ZipButton href={zipHref(slug)} label={t.zip(FAMILIES[slug].name)} />
           </Card>
         ))}
+        <Card eyebrow={t.contents.eyebrow} title={t.contents.title} text={t.contents.text} className="md:col-span-6">
+          <dl className="grid gap-x-8 gap-y-4 md:grid-cols-2">
+            {t.contents.folders.map((folder) => (
+              <div key={folder.name} className="flex flex-col gap-1 border-t border-line pt-4">
+                <dt className="text-body font-semibold text-fg">{folder.name}</dt>
+                <dd className="text-body text-fg-muted">{folder.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </Card>
         <Card eyebrow={t.npm.eyebrow} title={t.npm.title} text={t.npm.text} className="md:col-span-3">
           <Code code={`npm install ${SITE.package}`} language="bash" />
           <ArrowLink href={hrefOf("css")} className="text-small">

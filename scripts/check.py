@@ -5,9 +5,12 @@ from concurrent.futures import ProcessPoolExecutor
 
 import ots
 import uharfbuzz as hb
+from fontTools.pens.areaPen import AreaPen
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
 
 from build import ASCENT, DESCENT, DIAGONALS, FONTS, OUT, SYMBOLS, UPM, UPSTREAM, WEIGHTS, variants
+from static import STATIC, STYLES, file_name, style_name
 
 
 def shape(path, text, features=None, variations=None):
@@ -79,6 +82,8 @@ def check(spec):
 
     weights = next(a for a in font["fvar"].axes if a.axisTag == "wght")
     expect((weights.minValue, weights.defaultValue, weights.maxValue) == WEIGHTS, "wrong weights")
+    named = [i.coordinates["wght"] for i in font["fvar"].instances]
+    expect(named == list(STYLES), f"named weights are {named}")
     feature = "ss01" if spec["family"] == "Lite Mono" else "zero"
     expect(shape(path, "0")[0] != shape(path, "0", {feature: True})[0], f"{feature} does not change the zero")
     if spec["family"] == "Lite Sans":
@@ -89,8 +94,72 @@ def check(spec):
     return errors
 
 
+def measure(glyphs, name):
+    area, bounds = AreaPen(glyphs), BoundsPen(glyphs)
+    glyphs[name].draw(area)
+    glyphs[name].draw(bounds)
+    return abs(area.value), bounds.bounds or (0, 0, 0, 0)
+
+
+def check_static(job):
+    """The files of one weight against the variable font at that weight."""
+    spec, weight = job
+    name, italic = file_name(spec, weight), spec["style"] == "Italic"
+    errors = []
+
+    def expect(ok, message):
+        if not ok:
+            errors.append(f"{name}: {message}")
+
+    variable = TTFont(OUT / f"{spec['out']}.ttf")
+    source = variable.getGlyphSet(location={"wght": weight})
+    ttf = TTFont(STATIC / "ttf" / f"{name}.ttf")
+    outlines = ttf.getGlyphSet()
+    text = "Affinity 0123 “Quote” Ångström Việt Привет Ελλάδα -> != fl"
+    shaped = shape(OUT / f"{spec['out']}.ttf", text, variations={"wght": weight})
+
+    for kind in ("ttf", "otf", "woff2"):
+        path = STATIC / kind / f"{name}.{kind}"
+        result = ots.sanitize(str(path), "/dev/null", capture_output=True)
+        expect(result.returncode == 0 and b"ERROR" not in result.stderr, f"{kind} rejected by the browser sanitizer: {result.stderr[-300:]}")
+        font = TTFont(path)
+        expect(font.getBestCmap() == variable.getBestCmap(), f"{kind} has other characters")
+        expect(not {"fvar", "gvar", "HVAR", "MVAR", "avar", "STAT"} & set(font.keys()), f"{kind} still has variations")
+
+        # What Windows, macOS and design apps read to list the styles under one family.
+        names, os2, head = font["name"], font["OS/2"], font["head"]
+        family = names.getDebugName(16) or names.getDebugName(1)
+        style = names.getDebugName(17) or names.getDebugName(2)
+        expect((family, style) == (spec["family"], style_name(weight, italic)), f"{kind} is listed as {family} {style}")
+        expect(names.getDebugName(2) in ("Regular", "Italic", "Bold", "Bold Italic"), f"{kind} has a style old Windows apps don't know")
+        expect(names.getDebugName(6) == name, f"{kind} has the wrong PostScript name")
+        expect(os2.usWeightClass == weight, f"{kind} has the wrong weight")
+        bold = weight == 700
+        expect((bool(os2.fsSelection & 1), bool(os2.fsSelection & 32), bool(os2.fsSelection & 64)) == (italic, bold, not italic and not bold), f"{kind} style flags")
+        expect(head.macStyle == bold | italic << 1, f"{kind} Mac style flags")
+        hhea = font["hhea"]
+        expect((hhea.ascent, hhea.descent, hhea.lineGap) == (ASCENT, DESCENT, 0), f"{kind} line box differs")
+
+        if kind != "woff2":
+            found = shape(path, text)
+            if kind == "ttf":
+                expect(found[0] == shaped[0], "letters are chosen differently than in the variable font")
+            expect(all(abs(a - b) <= 2 for a, b in zip(found[1], shaped[1])) and len(found[1]) == len(shaped[1]), f"{kind} is spaced differently")
+
+    otf = TTFont(STATIC / "otf" / f"{name}.otf").getGlyphSet()
+    for glyph in ttf.getGlyphOrder():
+        (area, box), (cubic, cubic_box) = measure(outlines, glyph), measure(otf, glyph)
+        expect(abs(area - cubic) <= 0.01 * area + 200, f"{glyph} differs between TTF and OTF")
+        expect(all(abs(a - b) <= 2 for a, b in zip(box, cubic_box)), f"{glyph} has another size in the OTF")
+        _, original = measure(source, glyph)
+        expect(all(abs(a - b) <= 3 for a, b in zip(box, original)), f"{glyph} has another size than in the variable font")
+    return errors
+
+
 if __name__ == "__main__":
     with ProcessPoolExecutor() as pool:
         problems = [e for result in pool.map(check, FONTS) for e in result]
+        jobs = [(spec, weight) for spec in FONTS for weight in STYLES]
+        problems += [e for result in pool.map(check_static, jobs) for e in result]
     print("\n".join(problems[:40]) or "All checks passed")
     sys.exit(bool(problems))

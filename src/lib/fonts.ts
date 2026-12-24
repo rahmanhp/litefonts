@@ -53,6 +53,15 @@ export const FAMILIES: Record<FamilySlug, Family> = {
   },
 };
 
+/** The static files of a family, without extension, as `scripts/static.py` names them. */
+export const staticFiles = ({ name, styles }: Family) =>
+  styles.flatMap((style) =>
+    WEIGHTS.map((weight) => {
+      const italic = style === "italic";
+      return `${name.replace(" ", "")}-${italic && weight.value === 400 ? "" : weight.name}${italic ? "Italic" : ""}`;
+    }),
+  );
+
 /** One face (family + style) for the character viewer, from `scripts/package.py`. */
 export type Face = { cap: number; x: number; chars: string; changed: string };
 

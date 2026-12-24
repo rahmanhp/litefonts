@@ -5,6 +5,7 @@
 Every change to the base fonts is in this file and shapes.py, so the same command always gives the same fonts.
 """
 
+import copy
 import math
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -821,6 +822,32 @@ def rename(font, spec):
     font["head"].fontRevision = float(VERSION)
 
 
+def add_semibold(font, spec):
+    """JetBrains Mono names no 600 between Medium and Bold; every Lite family lists the same seven weights."""
+    fvar, stat, names = font["fvar"], font["STAT"].table, font["name"]
+    if any(i.coordinates["wght"] == 600 for i in fvar.instances):
+        return
+    italic = spec["style"] == "Italic"
+    at = next(n for n, i in enumerate(fvar.instances) if i.coordinates["wght"] > 600)
+    instance = copy.deepcopy(fvar.instances[at])
+    instance.coordinates["wght"] = 600
+    label = "SemiBold Italic" if italic else "SemiBold"
+    instance.subfamilyNameID = names.addMultilingualName({"en": label}, ttFont=font, mac=False, minNameID=255)
+    ps = f"{spec['family'].replace(' ', '')}{'Italic' if italic else 'Roman'}-SemiBold"
+    instance.postscriptNameID = names.addMultilingualName({"en": ps}, ttFont=font, mac=False, minNameID=255)
+    fvar.instances.insert(at, instance)
+
+    values = stat.AxisValueArray.AxisValue
+    weight = next(n for n, a in enumerate(stat.DesignAxisRecord.Axis) if a.AxisTag == "wght")
+    named = {v.NominalValue: v for v in values if v.Format == 2 and v.AxisIndex == weight}
+    named[500].RangeMaxValue, named[700].RangeMinValue = 550, 650
+    value = copy.deepcopy(named[700])
+    value.NominalValue, value.RangeMinValue, value.RangeMaxValue = 600, 550, 650
+    value.ValueNameID = names.addMultilingualName({"en": "SemiBold"}, ttFont=font, mac=False, minNameID=255)
+    values.insert(values.index(named[700]), value)
+    stat.AxisValueCount = len(values)
+
+
 def set_line_box(font):
     hhea, os2 = font["hhea"], font["OS/2"]
     hhea.ascent, hhea.descent, hhea.lineGap = ASCENT, DESCENT, 0
@@ -866,6 +893,7 @@ def build(spec):
     add_HVAR(font)
     set_line_box(font)
     rename(font, spec)
+    add_semibold(font, spec)
 
     OUT.mkdir(exist_ok=True)
     font.save(OUT / f"{spec['out']}.ttf")

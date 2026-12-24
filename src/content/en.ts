@@ -145,7 +145,7 @@ export const en = {
       title: "Install once, or just download.",
       npm: { title: "npm", text: "WOFF2 files split by script, with the CSS ready to import.", link: "Read the CSS guide" },
       react: { title: "Next.js and React", text: "Import the stylesheet in your layout. The fonts are served from your own site.", link: "Read the React guide" },
-      desktop: { title: "Figma and desktop apps", text: "Variable TTF files that you install on your computer.", link: "Read the desktop guide" },
+      desktop: { title: "Figma and desktop apps", text: "TTF and OTF files per weight, or variable fonts, to install on your computer.", link: "Read the desktop guide" },
     },
     ecosystem: {
       eyebrow: "The Lite ecosystem",
@@ -222,12 +222,23 @@ export const en = {
   },
   download: {
     title: "Download",
-    description: "Variable TTF files for Figma, Office and other desktop apps. For websites, use the npm package: its files are smaller.",
+    description: "Every weight from 200 to 800 as TTF, OTF and WOFF2, plus the variable fonts. For websites, use the npm package: its files are smaller.",
     all: { eyebrow: "All families", title: "Lite Fonts", text: "Lite Sans, Lite Mono and Lite Serif in one ZIP, with the license." },
-    family: { eyebrow: "One family", text: { sans: "One variable file with weights 200 to 800.", mono: "Upright and italic variable files with weights 200 to 800.", serif: "Upright and italic variable files with weights 200 to 800 and optical size." } },
+    family: { eyebrow: "One family", text: { sans: "Seven weights, 200 to 800.", mono: "Seven weights, 200 to 800, upright and italic.", serif: "Seven weights, 200 to 800, upright and italic. The variable files add optical size." } },
     zip: (name: string) => `Download ${name}`,
+    contents: {
+      eyebrow: "In every ZIP",
+      title: "Pick one folder",
+      text: "All folders hold the same letters. Install only one of them, so your apps don’t list each style twice.",
+      folders: [
+        { name: "TTF", text: "One file per weight. For almost every app on Windows, macOS and Linux. Start here." },
+        { name: "OTF", text: "One file per weight, with the curves that print and drawing apps use." },
+        { name: "Variable", text: "All weights in one file, and any value in between. For Figma and other apps with variable font support." },
+        { name: "WOFF2", text: "One small file per weight, for websites that host their own fonts. Not for installing." },
+      ],
+    },
     npm: { eyebrow: "npm", title: "@liteds/fonts", text: "WOFF2 files split by script, with ready-made CSS. The browser loads only the scripts a page uses.", docs: "Read the CSS guide" },
-    install: { eyebrow: "Desktop", title: "Install on your computer", text: "Open the ZIP, then the TTF files, and pick Install. Restart Figma or your app to see them.", docs: "Read the desktop guide" },
+    install: { eyebrow: "Desktop", title: "Install on your computer", text: "Open the ZIP, select the files in the TTF folder and pick Install. Restart Figma or your app to see them.", docs: "Read the desktop guide" },
   },
   notFound: {
     badge: "404",
