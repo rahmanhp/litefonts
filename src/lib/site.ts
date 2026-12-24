@@ -8,7 +8,7 @@ export const SITE = {
   lang: "en",
   version: "0.0.0",
   /** Date of the latest push to `main` (YYYY-MM-DD, Asia/Jakarta). Updated on every release; see DEVELOPMENT.md. */
-  releaseDate: "2026-12-24",
+  releaseDate: "2026-12-25",
   /** "Support" link (PayPal.me, so no email address is published). */
   supportUrl: "https://paypal.me/rahmanhape",
   repo: "https://github.com/rahmanhp/litefonts",
