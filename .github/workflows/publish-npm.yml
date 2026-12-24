@@ -65,5 +65,7 @@ jobs:
           for dir in ${{ steps.todo.outputs.packages }}; do (cd packages/$dir && npm publish --dry-run --tag "$(node -p "require('./package.json').publishConfig.tag || 'latest'")"); done
       - name: Publish
         if: ${{ !inputs.dry_run }}
+        env: # Temporary, first publish only: both packages are new, so npm has no trusted publisher for them yet.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           for dir in ${{ steps.todo.outputs.packages }}; do (cd packages/$dir && npm publish --tag "$(node -p "require('./package.json').publishConfig.tag || 'latest'")"); done
