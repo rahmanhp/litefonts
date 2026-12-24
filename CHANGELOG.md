@@ -3,7 +3,7 @@
 Written by hand before each release. The website shows the same notes at `/changelog`
 (`src/content/pages/changelog.mdx`).
 
-## [0.0.1] — Unreleased
+## [0.0.1] — 2026-12-25
 
 Lite Sans gets its italic.
 
