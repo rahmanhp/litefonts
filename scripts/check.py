@@ -7,7 +7,7 @@ import ots
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
-from build import ASCENT, DESCENT, DIAGONALS, FONTS, OUT, SYMBOLS, UPM, UPSTREAM
+from build import ASCENT, DESCENT, DIAGONALS, FONTS, OUT, SYMBOLS, UPM, UPSTREAM, WEIGHTS
 
 
 def shape(path, text, features=None, variations=None):
@@ -56,6 +56,8 @@ def check(spec):
     changed = {n for n in font.getGlyphOrder() if n not in base["glyf"].glyphs}
     if spec["family"] == "Lite Sans":
         changed |= {"l", "lacute", "uni013C", "lcommaaccent", "ldot", "lslash"}
+    if spec["family"] == "Lite Serif":
+        changed.add("Q")
     for axis in font["fvar"].axes:
         for value in (axis.minValue, axis.defaultValue, axis.maxValue):
             location = {axis.axisTag: value}
@@ -75,9 +77,13 @@ def check(spec):
         widths = {font["hmtx"][cmap[cp]][0] for cp in cmap if cp not in (0x27F5, 0x27F6, 0x27F7)} - {0}
         expect(len(widths) == 1, f"not monospaced: {widths}")
 
-    expect(shape(path, "0")[0] != shape(path, "0", {"zero": True})[0], "zero does nothing")
+    weights = next(a for a in font["fvar"].axes if a.axisTag == "wght")
+    expect((weights.minValue, weights.defaultValue, weights.maxValue) == WEIGHTS, "wrong weights")
+    feature = "ss01" if spec["family"] == "Lite Mono" else "zero"
+    expect(shape(path, "0")[0] != shape(path, "0", {feature: True})[0], f"{feature} does not change the zero")
     if spec["family"] == "Lite Sans":
         expect(shape(path, "I", {"ss01": True})[0] == ["I.ss01"], "ss01 does nothing")
+        expect(shape(path, "aá", {"ss02": True})[0] == ["a.ss02", "aacute.ss02"], "ss02 does nothing")
         expect(shape(path, "0", {"zero": True, "tnum": True})[0] == ["zero.tf.zero"], "zero with tnum")
         expect(len(shape(path, "fl")[0]) == 2 and len(shape(path, "fi")[0]) == 1, "fl or fi ligature")
     return errors

@@ -20,6 +20,7 @@ from fontTools.varLib import instancer
 from fontTools.varLib.hvar import add_HVAR
 from fontTools.varLib.iup import iup_delta
 
+import edits
 import shapes
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +30,7 @@ OUT = ROOT / "fonts"
 VERSION = "0.000"
 UPM = 2000
 ASCENT, DESCENT = 2132, -600  # Manrope's line box, shared by the three families
+WEIGHTS = (200, 400, 800)  # lightest, default, heaviest; the same in every family
 OVERLAP = 0x40
 URL = "https://github.com/rahmanhp/litefonts"
 
@@ -157,6 +159,55 @@ class Outline:
             for table in font["cmap"].tables:
                 if table.isUnicode() and (cp < 0x10000 or table.format == 12):
                     table.cmap[cp] = name
+
+
+def every_end(font):
+    """Every region of the font as (axes, normalized location), the smaller ones first; starts with the default."""
+    seen = {}
+    for name in font.getGlyphOrder():
+        for var in font["gvar"].variations[name]:
+            seen.setdefault(key(var.axes), dict(var.axes))
+    regions = sorted(seen.values(), key=lambda a: (len(a), key(a)))
+    return [(None, {})] + [(a, {tag: peak for tag, (_, peak, _) in a.items()}) for a in regions]
+
+
+def contours_at(outline, axes):
+    """The contours and the advance of an outline at the end of the axes that `axes` names."""
+    points, advance = list(outline.coords), outline.advance
+    for a, deltas, extra in outline.regions if axes else []:
+        if all(axes.get(tag) == value for tag, value in a.items()):
+            points = [(x + dx, y + dy) for (x, y), (dx, dy) in zip(points, deltas)]
+            advance += extra
+    out, start = [], 0
+    for end in outline.ends:
+        out.append([(x, y, on) for (x, y), on in zip(points[start : end + 1], outline.on[start : end + 1])])
+        start = end + 1
+    return out, advance
+
+
+def from_ends(drawn):
+    """The opposite of contours_at: [(axes, contours, advance)] to an outline."""
+    outline = Outline.draw(drawn)
+    done = []
+    for axes, deltas, advance in outline.regions:
+        for a, d, v in done:
+            if a != axes and all(axes.get(tag) == value for tag, value in a.items()):
+                deltas = [(x - dx, y - dy) for (x, y), (dx, dy) in zip(deltas, d)]
+                advance -= v
+        done.append((axes, deltas, advance))
+    outline.regions = [(a, d, v) for a, d, v in done if v or any(x or y for x, y in d)]
+    return outline
+
+
+def redraw(font, name, edit, new_name=None):
+    """edit(contours, advance, axes, location) -> (contours, advance), run at every end of the axes."""
+    outline = Outline.read(font, name)
+    drawn = []
+    for axes, location in font.ends:
+        contours, advance = contours_at(outline, axes)
+        contours, advance = edit(contours, advance, axes, location)
+        drawn.append((axes, contours, advance))
+    from_ends(drawn).write(font, new_name or name)
 
 
 def weight_regions(font):
@@ -385,6 +436,246 @@ def change_sans(font):
     return changed, alternates
 
 
+def simple(font):
+    return [n for n in font.getGlyphOrder() if not font["glyf"][n].isComposite() and font["glyf"][n].numberOfContours > 0]
+
+
+def variants(font, letter):
+    """The glyph of a letter and of its accented forms, as far as they are drawn and not built from components."""
+    names = [name for cp, name in font.getBestCmap().items() if edits.base_letter(cp) == letter]
+    return [n for n in dict.fromkeys(names) if not font["glyf"][n].isComposite()]
+
+
+def redraw_part(font, letter, part, edit):
+    """Edits one contour of a letter, in the letter and in its accented forms.
+
+    edit(points, axes, location) returns contours. The x offset of the contour in an accented form is taken out first.
+    """
+    base = contours_at(Outline.read(font, letter), None)[0][part]
+    done = []
+    for name in variants(font, letter):
+        contours = contours_at(Outline.read(font, name), None)[0]
+        for i, c in enumerate(contours):
+            dx = c[0][0] - base[0][0]
+            if len(c) == len(base) and all(abs(p[0] - q[0] - dx) < 4 and abs(p[1] - q[1]) < 4 for p, q in zip(c, base)):
+
+                def apply(contours, advance, axes, location, i=i, dx=dx):
+                    points = [(x - dx, y, on) for x, y, on in contours[i]]
+                    new = [[(x + dx, y, on) for x, y, on in c] for c in edit(points, axes, location)]
+                    return contours[:i] + new + contours[i + 1 :], advance
+
+                redraw(font, name, apply)
+                done.append(name)
+                break
+    assert letter in done, letter
+    return done
+
+
+def redraw_punctuation(font, radius, skip=()):
+    """Round dots, commas and quotes with a round head, and an asterisk with six arms."""
+    cmap = font.getBestCmap()
+    commas = {cmap[c]: t for c, t in ((0x2C, 0), (0x3B, 0), (0x201A, 0), (0x2019, 0), (0x2018, 1), (0x201E, 0), (0x201D, 0), (0x201C, 1)) if c in cmap}
+    drawn = set(simple(font))
+    size = edits.span(contours_at(Outline.read(font, cmap[0x2E]), None)[0][0])
+    high = size[3] - size[1]
+    tail = {name: turned for name, turned in commas.items() if name in drawn}
+    marks = {n: [edits.span(c) for c in contours_at(Outline.read(font, n), None)[0]] for n in tail}
+
+    def is_dot(c):
+        x0, y0, x1, y1 = edits.span(c)
+        return len(c) == 4 and {p[0] for p in c} == {x0, x1} and {p[1] for p in c} == {y0, y1} and 0.8 < (y1 - y0) / (x1 - x0) < 1.75 and y1 - y0 < 1.4 * high
+
+    changed = []
+    for name in simple(font):
+        if name in skip or mono_width(font) and name not in tail:  # its box-drawing glyphs have square dots too
+            continue
+        found = contours_at(Outline.read(font, name), None)[0]
+        kinds = []
+        for i, c in enumerate(found):
+            if name in tail and marks[name][i][3] - marks[name][i][1] > 1.3 * high:
+                kinds.append("comma")
+            else:
+                kinds.append("dot" if is_dot(c) else None)
+        if not any(kinds):
+            continue
+
+        def edit(contours, advance, axes, location, kinds=kinds, name=name):
+            out = []
+            for kind, c in zip(kinds, contours):
+                x0, y0, x1, y1 = edits.span(c)
+                cx = (x0 + x1) / 2
+                if kind == "dot":
+                    out.append(edits.circle(cx, (y0 + y1) / 2 if y0 else (x1 - x0) * 0.56 - 12, (x1 - x0) * 0.56))
+                elif kind == "comma":
+                    r = radius(location)
+                    turned = bool(tail[name])
+                    if name in (cmap[0x2C], cmap[0x3B]):
+                        cy = r - 12
+                    else:
+                        cy = y0 + r if turned else y1 - r
+                    out += edits.comma(cx + (0.1 * r if mono_width(font) else 0), cy, r, turned)
+                else:
+                    out.append(c)
+            return out, advance
+
+        redraw(font, name, edit)
+        changed.append(name)
+
+    def star(contours, advance, axes, location):
+        x0, y0, x1, y1 = edits.span([p for c in contours for p in c])
+        return edits.asterisk((x0 + x1) / 2, (y0 + y1) / 2, (y1 - y0) / 2, min(_bar(font, location), 0.2 * (y1 - y0))), advance
+
+    redraw(font, cmap[0x2A], star)
+    return changed
+
+
+def mono_width(font):
+    return font["post"].isFixedPitch
+
+
+def redraw_sans(font):
+    dot = lambda location: (lambda b: (b[2] - b[0]) * 0.56)(sizes[tuple(location.items())])
+    sizes = {tuple(l.items()): box(font, "period", l) for _, l in font.ends}
+    redraw_punctuation(font, dot, skip=("dollar", "cent", "dollar.tf", "cent.tf"))
+
+    def tail(points, axes, location):
+        b, stem = box(font, "O", location), box(font, "I", location)
+        shift = box(font, "Q", location)[0] - b[0]
+        cx, w = (b[0] + b[2]) / 2 + shift, stem[2] - stem[0]
+        return [shapes.poly([(cx - w / 2, -250), (cx - w / 2, 300), (cx + w / 2, 300), (cx + w / 2, -250)])]
+
+    redraw_part(font, "Q", 0, tail)
+    redraw_part(font, "M", 0, lambda p, a, l: [edits.move(p, {3, 9, 10}, dy=420)])
+    redraw_part(font, "W", 0, lambda p, a, l: [edits.move(p, {4, 5, 11}, dy=-330)])
+    redraw_part(font, "t", 0, lambda p, a, l: [edits.move(p, {8}, dy=-0.7 * (p[9][0] - p[8][0]))])
+
+    def spur(points, axes, location):
+        c = contours_at(Outline.read(font, "I"), axes)[0][0]
+        w = edits.span(c)[2] - edits.span(c)[0]
+        right = max(p[0] for p in points)
+        return [points, shapes.poly([(right - w, 0), (right - w, 600), (right, 600), (right, 0)])]
+
+    g = contours_at(Outline.read(font, "G"), None)[0]
+    bar = min(range(len(g)), key=lambda i: len(g[i]))
+    redraw_part(font, "G", bar, spur)
+
+    # A one-storey a (ss02), made from the q.
+    alternates = {}
+    letter = contours_at(Outline.read(font, "a"), None)[0]
+    for name in variants(font, "a"):
+        found = contours_at(Outline.read(font, name), None)[0]
+        same = [i for i, c in enumerate(found) if any(len(c) == len(d) and abs(edits.span(c)[1] - edits.span(d)[1]) < 4 and abs(edits.span(c)[3] - edits.span(d)[3]) < 4 for d in letter)]
+        if len(same) != len(letter):
+            continue
+
+        def one_storey(contours, advance, axes, location, same=same):
+            q, width = contours_at(Outline.read(font, "q"), axes)
+            q = [[(x, max(y, 0) if min(p[1] for p in c) < -100 else y, on) for x, y, on in c] for c in q]
+            old = edits.span([p for i in same for p in contours[i]])
+            new = edits.span([p for c in q for p in c])
+            dx = (new[0] + new[2] - old[0] - old[2]) / 2
+            marks = [[(x + dx, y, on) for x, y, on in c] for i, c in enumerate(contours) if i not in same]
+            return q + marks, width
+
+        redraw(font, name, one_storey, f"{name}.ss02")
+        alternates[name] = f"{name}.ss02"
+    add_feature(font, "ss02", alternates, "One-storey a")
+
+
+def redraw_mono(font):
+    angle = math.tan(math.radians(-font["post"].italicAngle))
+    sizes = {tuple(l.items()): box(font, "period", l) for _, l in font.ends}
+    redraw_punctuation(font, lambda l: (sizes[tuple(l.items())][2] - sizes[tuple(l.items())][0]) / 2)
+
+    def lean(contour):
+        return [(x + y * angle, y, on) for x, y, on in contour]
+
+    def q(contours, advance, axes, location):
+        o = contours_at(Outline.read(font, "O"), axes)[0]
+        b = edits.span([(x - y * angle, y, on) for x, y, on in o[0]])
+        cx, w = (b[0] + b[2]) / 2, stem(location)
+        return o + [lean(shapes.poly([(cx - w / 2, -290), (cx - w / 2, 40), (cx + w / 2, 40), (cx + w / 2, -290)]))], advance
+
+    def stem(location):
+        r = widths[tuple(location.items())]
+        return r
+
+    r_glyph = Outline.read(font, "r")
+    widths = {}
+    for axes, location in font.ends:
+        p = contours_at(r_glyph, axes)[0][0]
+        widths[tuple(location.items())] = p[21][0] - p[0][0]
+    redraw(font, "Q", q)
+
+    def foot(points, axes, location):
+        w, bar = stem(location), min(_bar(font, location), 0.95 * stem(location))
+        x0, x1 = points[0][0] - 150, points[21][0] + 330
+        return [points, lean(shapes.poly([(x0, 0), (x0, bar), (x1, bar), (x1, 0)]))]
+
+    redraw_part(font, "r", 0, foot)
+    redraw_part(font, "M", 0, lambda p, a, l: [edits.move(p, {3, 4, 5, 6, 7, 8, 9, 20, 21}, dx=-300 * angle, dy=-300)])
+    redraw_part(font, "W", 0, lambda p, a, l: [edits.move(p, {12, 13, *range(27, 36)}, dx=-380 * angle, dy=-380)])
+    redraw_part(font, "t", 0, lambda p, a, l: [edits.move(p, {8}, dx=-0.7 * angle * (p[9][0] - p[8][0]), dy=-0.7 * (p[9][0] - p[8][0]))])
+
+    # The slashed zero becomes the default; the zero with a bar inside stays as ss01.
+    glyf, gvar, hmtx = font["glyf"].glyphs, font["gvar"].variations, font["hmtx"].metrics
+    for table in (glyf, gvar, hmtx):
+        table["zero"], table["zero.zero"] = table["zero.zero"], table["zero"]
+    for record in font["GSUB"].table.FeatureList.FeatureRecord:
+        if record.FeatureTag == "zero":
+            record.FeatureTag = "ss19"  # the old switch, renamed below
+    rename_feature(font, "ss19", "ss01", "Zero with a bar inside")
+
+
+def rename_feature(font, old, new, label):
+    gsub = font["GSUB"].table
+    lookups = next(r.Feature.LookupListIndex for r in gsub.FeatureList.FeatureRecord if r.FeatureTag == old)
+    mapping = dict(gsub.LookupList.Lookup[lookups[0]].SubTable[0].mapping)
+    keep = [i for i, r in enumerate(gsub.FeatureList.FeatureRecord) if r.FeatureTag != old]
+    index = {o: n for n, o in enumerate(keep)}
+    gsub.FeatureList.FeatureRecord = [gsub.FeatureList.FeatureRecord[i] for i in keep]
+    gsub.FeatureList.FeatureCount = len(keep)
+    for script in gsub.ScriptList.ScriptRecord:
+        for system in filter(None, [script.Script.DefaultLangSys] + [l.LangSys for l in script.Script.LangSysRecord]):
+            system.FeatureIndex = [index[i] for i in system.FeatureIndex if i in index]
+            system.FeatureCount = len(system.FeatureIndex)
+    add_feature(font, new, mapping, label)
+
+
+def redraw_serif(font):
+    angle = math.tan(math.radians(-font["post"].italicAngle))
+    # Marks and quotes are balls by design; only strokes of letters and figures get the flat cut.
+    keep = ("quote", "hook", "comma", "caron", "breve", "uni02", "uni03", "uni1FF", "integral", "section", "partialdiff", "semicolon", "florin", "omega")
+    cut = []
+    for name in [] if angle else simple(font):  # the italic already ends its strokes with a slanted cut
+        if name.startswith(keep) or "horn" in name:
+            continue
+        found = [edits.find_ball(c) for c in contours_at(Outline.read(font, name), None)[0]]
+        if any(found):
+
+            def edit(contours, advance, axes, location, found=found):
+                return [edits.cut_ball(c, f) if f else c for c, f in zip(contours, found)], advance
+
+            redraw(font, name, edit)
+            cut.append(name)
+    assert {"a", "c", "f", "g", "r", "y", "J", "two", "three", "question"} <= set(cut) or angle
+
+    def q(contours, advance, axes, location):
+        o, width = contours_at(Outline.read(font, "O"), axes)
+        b = edits.span(o[0])
+        stem = edits.span(o[1])[0] - b[0]
+        cx, a, c = (b[0] + b[2]) / 2, 0.22 * stem, 0.5 * stem
+        tail = [(cx - c, -330), (cx - a, 20), (cx + a, 20), (cx + c, -330)]
+        return o + [shapes.poly([(x + y * angle, y) for x, y in tail])], width
+
+    redraw(font, "Q", q)
+    if angle:
+        redraw_part(font, "R", 0, lambda p, a, l: [edits.straight_leg(p, (32, 33), (50, 49))] if len(p) == 55 else [p])
+    else:
+        redraw_part(font, "R", 0, lambda p, a, l: [edits.straight_leg(p, (46, 47), (5, 4))])
+        redraw_part(font, "K", 0, lambda p, a, l: [edits.straight_leg(p, (47, 48), (6, 5))])
+
+
 def _bar(font, location):
     b = box(font, font.getBestCmap()[0x2212], location)
     return b[3] - b[1]
@@ -446,9 +737,8 @@ def set_line_box(font):
 
 def build(spec):
     font = TTFont(UPSTREAM / spec["src"], recalcTimestamp=False)
-    if spec["src"] == "Manrope.ttf":
-        font = instancer.instantiateVariableFont(font, {"wght": (200, 400, 800)})
-        font["OS/2"].usWeightClass = 400
+    font = instancer.instantiateVariableFont(font, {"wght": WEIGHTS})
+    font["OS/2"].usWeightClass = 400
     font["head"].unitsPerEm = spec["em"]
     if spec["em"] != UPM:
         scale_upem(font, UPM)
@@ -466,8 +756,14 @@ def build(spec):
     add_symbols(font, mono)
     if spec["family"] == "Lite Sans":
         change_sans(font)
-    if spec["family"] == "Lite Serif":
+    font.ends = every_end(font)
+    if spec["family"] == "Lite Sans":
+        redraw_sans(font)
+    elif mono:
+        redraw_mono(font)
+    else:
         add_slashed_zero(font, {"zero": "zero.zero"}, False)
+        redraw_serif(font)
 
     del font["HVAR"]
     font["maxp"].recalc(font)
