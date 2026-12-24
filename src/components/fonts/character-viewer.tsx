@@ -127,7 +127,7 @@ export function CharacterViewer({ family, faces, names }: { family: FamilySlug; 
           </svg>
           <figcaption className="border-t border-line px-5 py-4" aria-live="polite">
             <p className="flex min-h-6 items-center gap-2 text-body font-medium text-fg">
-              <span className="inline-block first-letter:uppercase">{(names[char] ?? "").toLowerCase()}</span>
+              <span className="inline-block first-letter:uppercase">{names[char]}</span>
               {changed.has(char) && <span className="ml-auto shrink-0 rounded-full bg-primary-subtle px-2.5 py-0.5 text-caption text-link">{t.redrawn}</span>}
             </p>
             <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
@@ -156,7 +156,7 @@ export function CharacterViewer({ family, faces, names }: { family: FamilySlug; 
               type="button"
               tabIndex={item === char ? 0 : -1}
               aria-pressed={item === char}
-              aria-label={`${item} ${(names[item] ?? "").toLowerCase()}`}
+              aria-label={`${item} ${names[item] ?? ""}`}
               onClick={() => setPicked(item)}
               className="relative flex h-12 items-center justify-center rounded-md border border-line text-h3 [font-weight:inherit] text-fg transition-colors hover:bg-muted aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-fg"
             >

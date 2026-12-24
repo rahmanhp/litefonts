@@ -25,12 +25,12 @@ test("the character viewer shows a character with its measurements", { tag: "@sm
   const list = page.getByRole("group", { name: "Characters", exact: true });
   const details = page.locator("figcaption");
   await list.getByRole("button", { name: /^Q / }).click();
-  await expect(details).toContainText("latin capital letter q");
+  await expect(details).toContainText("latin capital letter Q");
   await expect(details).toContainText("U+0051");
   await expect(details).toContainText("Redrawn for Lite");
   await expect(details).toContainText("1447");
   await page.keyboard.press("ArrowRight");
-  await expect(details).toContainText("latin capital letter r");
+  await expect(details).toContainText("latin capital letter R");
   await page.getByRole("combobox", { name: "Show" }).click();
   await page.getByRole("option", { name: "Cyrillic" }).click();
   await expect(details).toContainText("cyrillic");

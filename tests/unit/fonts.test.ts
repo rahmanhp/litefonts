@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { CHARACTER_GROUPS, type CharacterGroup, FAMILIES, FAMILY_SLUGS, charactersOf } from "@/lib/fonts";
-import { getFace, getNames } from "@/lib/glyphs";
+import { getFace, getNames, readableName } from "@/lib/glyphs";
 
 vi.mock("server-only", () => ({}));
 
@@ -49,5 +49,14 @@ describe("the character viewer's data", () => {
         expect(Object.values(getNames(face.chars)).filter((name) => !name)).toEqual([]);
       }
     }
+  });
+});
+
+describe("readableName", () => {
+  it("keeps the case of a Latin capital and lowercases the rest", () => {
+    expect(readableName("LATIN CAPITAL LETTER R")).toBe("latin capital letter R");
+    expect(readableName("LATIN CAPITAL LETTER A WITH ACUTE")).toBe("latin capital letter A with acute");
+    expect(readableName("LATIN CAPITAL LETTER THORN")).toBe("latin capital letter thorn");
+    expect(readableName("LATIN SMALL LETTER A")).toBe("latin small letter a");
   });
 });

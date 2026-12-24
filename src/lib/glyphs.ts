@@ -8,10 +8,13 @@ export function getFace(family: FamilySlug, style: FontStyle): Face {
   return (data.faces as Record<string, Face>)[`lite-${family}-${style}`]!;
 }
 
-/** Unicode names of the characters in `chars` ("LATIN SMALL LETTER A"), for screen readers and the viewer. */
+/** "LATIN CAPITAL LETTER R" as "latin capital letter R": lowercase, but a Latin capital keeps its case. */
+export const readableName = (name: string) => name.toLowerCase().replace(/(?<=latin capital (?:ligature|letter) )[a-z]{1,2}\b/, (letter) => letter.toUpperCase());
+
+/** Readable Unicode names of the characters in `chars`, for screen readers and the viewer. */
 export function getNames(chars: string): Record<string, string> {
   const names = data.names as Record<string, string>;
-  return Object.fromEntries([...chars].map((char) => [char, names[char] ?? ""]));
+  return Object.fromEntries([...chars].map((char) => [char, readableName(names[char] ?? "")]));
 }
 
 export const characterCount = (family: FamilySlug) => [...getFace(family, "normal").chars].length;
