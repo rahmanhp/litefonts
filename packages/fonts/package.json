@@ -1,6 +1,6 @@
 {
   "name": "@liteds/fonts",
-  "version": "0.0.0",
+  "version": "0.0.1",
   "description": "Lite Sans, Lite Mono and Lite Serif: three variable font families that share one line box, upright and italic, as WOFF2 files split by script with ready-made CSS.",
   "author": "Rahman Haryanto",
   "license": "OFL-1.1",
