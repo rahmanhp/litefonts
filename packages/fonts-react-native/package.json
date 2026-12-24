@@ -1,7 +1,7 @@
 {
   "name": "@liteds/fonts-react-native",
   "version": "0.0.0",
-  "description": "Lite Sans, Lite Mono and Lite Serif for React Native and Expo: a TTF file per weight, ready to load.",
+  "description": "Lite Sans, Lite Mono and Lite Serif for React Native and Expo: a TTF file per weight, upright and italic, ready to load.",
   "author": "Rahman Haryanto",
   "license": "OFL-1.1",
   "homepage": "https://litefonts.vercel.app",
@@ -19,6 +19,7 @@
     "expo-font",
     "fonts",
     "typeface",
+    "italic",
     "sans-serif",
     "monospace",
     "serif",

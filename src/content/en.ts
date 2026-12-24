@@ -8,7 +8,7 @@ export const en = {
   meta: {
     title: "Lite Fonts — Sans, Mono and Serif for interfaces",
     description:
-      "Lite Sans, Lite Mono and Lite Serif: three free variable fonts that share one line box and one set of weights. Install them in a website or an app, or download the files. Part of the Lite Design System.",
+      "Lite Sans, Lite Mono and Lite Serif: three free variable fonts, each with italics, that share one line box and one set of weights. Install them in a website or an app, or download the files. Part of the Lite Design System.",
     ogTitle: "Lite Fonts",
     ogDescription: "Sans, Mono and Serif that line up.",
     keywords: ["fonts", "free fonts", "variable fonts", "sans serif font", "monospace font", "serif font", "open source fonts", "ui fonts", "woff2"],
@@ -145,7 +145,7 @@ export const en = {
       title: "Install once, or just download.",
       npm: { title: "npm", text: "WOFF2 files split by script, with the CSS ready to import.", link: "Read the web guide" },
       react: { title: "Next.js and React", text: "Import the stylesheet in your layout. The fonts are served from your own site.", link: "See the Next.js steps" },
-      desktop: { title: "Figma and desktop apps", text: "TTF and OTF files per weight, or variable fonts, to install on your computer.", link: "Read the desktop guide" },
+      desktop: { title: "Figma and desktop apps", text: "TTF and OTF files per weight and italic, or variable fonts, to install on your computer.", link: "Read the desktop guide" },
       apps: {
         title: "iOS, Android, Windows and React Native",
         text: "A package for each platform with the fonts inside, so an app needs no font files of its own.",
@@ -227,7 +227,7 @@ export const en = {
   },
   download: {
     title: "Download",
-    description: "Every weight from 200 to 800 as TTF, OTF and WOFF2, plus the variable fonts. For websites, use the npm package: its files are smaller.",
+    description: "Every weight from 200 to 800, upright and italic, as TTF, OTF and WOFF2, plus the variable fonts. For websites, use the npm package: its files are smaller.",
     all: { eyebrow: "All families", title: "Lite Fonts", text: "Lite Sans, Lite Mono and Lite Serif in one ZIP, with the license." },
     family: { eyebrow: "One family", text: { sans: "Seven weights, 200 to 800, upright and italic.", mono: "Seven weights, 200 to 800, upright and italic.", serif: "Seven weights, 200 to 800, upright and italic. The variable files add optical size." } },
     zip: (name: string) => `Download ${name}`,
@@ -236,10 +236,10 @@ export const en = {
       title: "Pick one folder",
       text: "All folders hold the same letters. Install only one of them, so your apps don’t list each style twice.",
       folders: [
-        { name: "TTF", text: "One file per weight. For almost every app on Windows, macOS and Linux. Start here." },
-        { name: "OTF", text: "One file per weight, with the curves that print and drawing apps use." },
-        { name: "Variable", text: "All weights in one file, and any value in between. For Figma and other apps with variable font support." },
-        { name: "WOFF2", text: "One small file per weight, for websites that host their own fonts. Not for installing." },
+        { name: "TTF", text: "One file per weight and italic. For almost every app on Windows, macOS and Linux. Start here." },
+        { name: "OTF", text: "One file per weight and italic, with the curves that print and drawing apps use." },
+        { name: "Variable", text: "All weights in one file, a second file for the italics, and any value in between. For Figma and other apps with variable font support." },
+        { name: "WOFF2", text: "One small file per weight and italic, for websites that host their own fonts. Not for installing." },
       ],
     },
     npm: { eyebrow: "npm", title: "@liteds/fonts", text: "WOFF2 files split by script, with ready-made CSS. The browser loads only the scripts a page uses.", docs: "Read the web guide" },

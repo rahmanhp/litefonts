@@ -1,7 +1,8 @@
 # Lite Fonts for Swift
 
 **Lite Sans**, **Lite Mono** and **Lite Serif** for SwiftUI, UIKit and AppKit: three variable font families that share one
-line box, with weights 200 to 800. See them at **[litefonts.vercel.app](https://litefonts.vercel.app)**.
+line box, with weights 200 to 800, upright and italic. See them at
+**[litefonts.vercel.app](https://litefonts.vercel.app)**.
 
 Swift Package Manager reads this repository, so `Package.swift` is at its root. In Xcode: File → Add Package
 Dependencies → `https://github.com/rahmanhp/litefonts`. Needs iOS 16, macOS 13, tvOS 16, watchOS 9 or visionOS 1.

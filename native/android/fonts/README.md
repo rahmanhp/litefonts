@@ -1,7 +1,7 @@
 # Lite Fonts for Android
 
 **Lite Sans**, **Lite Mono** and **Lite Serif** for Jetpack Compose: three font families that share one line box, in seven
-weights. See them at **[litefonts.vercel.app](https://litefonts.vercel.app)**.
+weights, upright and italic. See them at **[litefonts.vercel.app](https://litefonts.vercel.app)**.
 
 ```kotlin
 implementation("io.github.rahmanhp:liteds-fonts:<version>")

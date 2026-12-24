@@ -1,7 +1,7 @@
 # Lite Fonts for Windows
 
 **Lite Sans**, **Lite Mono** and **Lite Serif** for WinUI 3: three variable font families that share one line box, with
-weights 200 to 800. See them at **[litefonts.vercel.app](https://litefonts.vercel.app)**.
+weights 200 to 800, upright and italic. See them at **[litefonts.vercel.app](https://litefonts.vercel.app)**.
 
 ```powershell
 dotnet add package LiteDS.Fonts

@@ -54,7 +54,7 @@ mavenPublishing {
 
     pom {
         name = "Lite Fonts for Android"
-        description = "Lite Sans, Lite Mono and Lite Serif for Jetpack Compose: three open font families that share one line box, in seven weights."
+        description = "Lite Sans, Lite Mono and Lite Serif for Jetpack Compose: three open font families that share one line box, in seven weights, upright and italic."
         url = "https://litefonts.vercel.app"
         inceptionYear = "2026"
         licenses {

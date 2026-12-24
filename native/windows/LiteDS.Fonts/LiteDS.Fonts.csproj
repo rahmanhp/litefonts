@@ -21,8 +21,8 @@
     <Title>Lite Fonts for Windows</Title>
     <Authors>Rahman HP</Authors>
     <Copyright>Copyright (c) 2026 Rahman HP</Copyright>
-    <Description>Lite Sans, Lite Mono and Lite Serif for WinUI 3: three open variable font families that share one line box, with weights 200 to 800.</Description>
-    <PackageTags>fonts;typography;variable-fonts;sans-serif;monospace;serif;winui;winui3;windows;xaml;liteds</PackageTags>
+    <Description>Lite Sans, Lite Mono and Lite Serif for WinUI 3: three open variable font families that share one line box, with weights 200 to 800, upright and italic.</Description>
+    <PackageTags>fonts;typography;variable-fonts;italic;sans-serif;monospace;serif;winui;winui3;windows;xaml;liteds</PackageTags>
     <PackageProjectUrl>https://litefonts.vercel.app</PackageProjectUrl>
     <PackageLicenseExpression>OFL-1.1</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>

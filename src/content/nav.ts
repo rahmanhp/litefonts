@@ -56,7 +56,7 @@ export const DOCS: NavGroup[] = [
 
 /** Site pages: `/<slug>`, without the sidebar. Their pager follows this order. */
 export const PAGES: NavPage[] = [
-  { slug: "download", label: "Download", description: "Variable TTF files of Lite Sans, Lite Mono and Lite Serif for Figma, Office and other desktop apps, and packages for websites, iOS, Android, Windows and React Native.", ready: true },
+  { slug: "download", label: "Download", description: "TTF, OTF and variable files of Lite Sans, Lite Mono and Lite Serif, upright and italic, for Figma, Office and other desktop apps, and packages for websites, iOS, Android, Windows and React Native.", ready: true },
   { slug: "license", label: "License", description: "The fonts are free and open under the SIL Open Font License. The website and its code are not.", ready: true },
   { slug: "terms", label: "Terms of use", description: "These terms cover the Lite Fonts website. The License page covers the fonts.", ready: true },
   { slug: "privacy", label: "Privacy & cookies", description: "Lite Fonts collects as little as possible: no account, no ads and no tracking cookies.", ready: true },
