@@ -34,6 +34,8 @@ public sealed partial class MainWindow : Window
             Expect("StaticResource", FromResource.ActualWidth, 835);
             Expect("x:Bind", FromCode.ActualWidth, 835);
             Expect("The font of every control", Control.ActualWidth, 802.5);
+            Expect("Width of l in Serif Italic", await InkWidth(LiteFonts.Serif), 53.5);
+            Expect("Width of l in Mono Italic", await InkWidth(LiteFonts.Mono), 82.6);
             await TakeSample();
             App.Finish(problems.Count == 0 ? null : string.Join(Environment.NewLine, problems));
         }
@@ -71,6 +73,25 @@ public sealed partial class MainWindow : Window
         {
             for (int i = 0; i < 4; i++) Expect($"{name} {200 + i * 200}", Measure(family, 200 + i * 200, style), widths[i]);
         }
+    }
+
+    /// <summary>How wide the drawn letter is. It grows when Windows slants the italics a second time.</summary>
+    private async Task<double> InkWidth(FontFamily family)
+    {
+        LetterText.FontFamily = family;
+        Letter.UpdateLayout();
+        var bitmap = new RenderTargetBitmap();
+        await bitmap.RenderAsync(Letter);
+        byte[] pixels = (await bitmap.GetPixelsAsync()).ToArray();
+        int first = int.MaxValue, last = -1;
+        for (int i = 0; i < pixels.Length; i += 4)
+        {
+            if (pixels[i] > 127) continue;
+            int x = i / 4 % bitmap.PixelWidth;
+            first = Math.Min(first, x);
+            last = Math.Max(last, x);
+        }
+        return (last - first + 1) * 400.0 / bitmap.PixelWidth;
     }
 
     /// <summary>Saves a picture of every family and weight next to the app.</summary>

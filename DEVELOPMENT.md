@@ -142,7 +142,7 @@ node deploy.js preview [target-version]
 | ------- | ----- | ----- |
 | `LiteDSFonts` | `Package.swift` (repo root), `native/apple` | Variable |
 | `io.github.rahmanhp:liteds-fonts` | `native/android/fonts` | One TTF per weight: Android reads variable fonts from version 8, the package starts at 6 |
-| `LiteDS.Fonts` | `native/windows/LiteDS.Fonts` | Variable; upright and italic in one `.ttc`, because WinUI looks for italics in the same file only |
+| `LiteDS.Fonts` | `native/windows/LiteDS.Fonts` | Variable; upright and italic in one `.ttc`, because WinUI looks for italics in the same file only. The italic angle is set to 9 degrees, or WinUI slants Lite Serif Italic twice |
 
 - `scripts/build-native.ts` writes the font files and the Kotlin lists; a unit test fails when they are stale. The version
   is the one in `package.json`: Gradle and MSBuild read it, and Swift uses the release tag.

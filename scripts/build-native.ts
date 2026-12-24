@@ -55,6 +55,25 @@ export function collection(fonts: Buffer[]): Buffer {
   return Buffer.concat(parts);
 }
 
+/**
+ * The font with another italic angle in its `post` table. Lite Serif Italic leans only 2 degrees, like Literata, and
+ * WinUI slants such an italic a second time. The angle is information only: the letters stay the same.
+ */
+export function withItalicAngle(font: Buffer, degrees: number): Buffer {
+  const copy = Buffer.from(font);
+  for (let table = 0; table < copy.readUInt16BE(4); table++) {
+    const entry = 12 + table * 16;
+    if (copy.toString("latin1", entry, entry + 4) !== "post") continue;
+    const start = copy.readUInt32BE(entry + 8);
+    copy.writeInt32BE(degrees * 0x10000, start + 4);
+    let sum = 0;
+    for (let at = start; at < start + copy.readUInt32BE(entry + 12); at += 4) sum = (sum + copy.readUInt32BE(at)) >>> 0;
+    copy.writeUInt32BE(sum, entry + 4);
+    return copy;
+  }
+  throw new Error("The font has no post table");
+}
+
 function kotlin() {
   const families = FAMILY_SLUGS.map((slug) => {
     const family = FAMILIES[slug];
@@ -90,7 +109,7 @@ export function nativeFiles(): Map<string, Buffer> {
     const axes = slug === "serif" ? "[opsz,wght]" : "[wght]";
     const variable = family.styles.map((style) => read(`fonts/${name}${style === "italic" ? "-Italic" : ""}${axes}.ttf`));
     variable.forEach((font, i) => files.set(`native/apple/Sources/LiteDSFonts/Fonts/${name}${family.styles[i] === "italic" ? "-Italic" : ""}.ttf`, font));
-    files.set(`native/windows/LiteDS.Fonts/fonts/${name}.${variable.length > 1 ? "ttc" : "ttf"}`, variable.length > 1 ? collection(variable) : variable[0]!);
+    files.set(`native/windows/LiteDS.Fonts/fonts/${name}.${variable.length > 1 ? "ttc" : "ttf"}`, variable.length > 1 ? collection([variable[0]!, withItalicAngle(variable[1]!, -9)]) : variable[0]!);
 
     const names = staticFiles(family);
     for (const file of names) {

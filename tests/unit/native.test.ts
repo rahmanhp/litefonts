@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FAMILIES, FAMILY_SLUGS, staticFiles } from "@/lib/fonts";
-import { GENERATED_FOLDERS, androidName, collection, nativeFiles } from "../../scripts/build-native";
+import { GENERATED_FOLDERS, androidName, collection, nativeFiles, withItalicAngle } from "../../scripts/build-native";
 
 const files = nativeFiles();
 
@@ -31,6 +31,16 @@ describe("the native packages", () => {
         expect(all.subarray(moved, moved + length).equals(font.subarray(offset, offset + length))).toBe(true);
       }
     });
+  });
+
+  it("change only the italic angle for Windows", () => {
+    const font = readFileSync("fonts/LiteSerif-Italic[opsz,wght].ttf");
+    const changed = withItalicAngle(font, -9);
+    const different = [...font.keys()].filter((at) => font[at] !== changed[at]);
+    expect(changed.length).toBe(font.length);
+    // At most the checksum and the angle, four bytes each.
+    expect(different.length).toBeGreaterThan(0);
+    expect(different.length).toBeLessThanOrEqual(8);
   });
 
   it("list every weight for React Native, each with its file", () => {

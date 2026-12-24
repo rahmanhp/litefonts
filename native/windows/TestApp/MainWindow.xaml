@@ -7,6 +7,9 @@
     <TextBlock x:Name="FromResource" Text="Hamburgefonstiv" FontSize="100" FontFamily="{StaticResource LiteSans}" FontWeight="SemiBold" HorizontalAlignment="Left" />
     <TextBlock x:Name="FromCode" Text="Hamburgefonstiv" FontSize="100" FontFamily="{x:Bind fonts:LiteFonts.Sans}" FontWeight="SemiBold" HorizontalAlignment="Left" />
     <Button x:Name="Control" Content="Hamburgefonstiv" FontSize="100" Padding="0" BorderThickness="0" HorizontalAlignment="Left" />
+    <Border x:Name="Letter" Background="White" Width="400" Height="400" HorizontalAlignment="Left" VerticalAlignment="Top">
+      <TextBlock x:Name="LetterText" Text="l" FontSize="200" FontStyle="Italic" Foreground="Black" HorizontalAlignment="Center" />
+    </Border>
     <StackPanel x:Name="Sample" Background="White" Padding="24" HorizontalAlignment="Left" VerticalAlignment="Top" />
   </Grid>
 </Window>
