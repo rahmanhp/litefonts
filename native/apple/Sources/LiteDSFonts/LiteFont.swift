@@ -6,7 +6,7 @@ import Foundation
 /// The functions on `Font`, `UIFont` and `NSFont` load the fonts by themselves. Call ``register()`` only to use a family
 /// by its name, for example in Interface Builder.
 public enum LiteFont: String, CaseIterable, Sendable {
-  /// For interfaces and headlines. It has no italic.
+  /// For interfaces and headlines.
   case sans = "Lite Sans"
   /// For code and data.
   case mono = "Lite Mono"
@@ -28,7 +28,7 @@ public enum LiteFont: String, CaseIterable, Sendable {
 
   private static let files: [String: URL] = {
     var files: [String: URL] = [:]
-    for file in ["LiteSans", "LiteMono", "LiteMono-Italic", "LiteSerif", "LiteSerif-Italic"] {
+    for file in ["LiteSans", "LiteSans-Italic", "LiteMono", "LiteMono-Italic", "LiteSerif", "LiteSerif-Italic"] {
       files[file] = Bundle.module.url(forResource: file, withExtension: "ttf")
       assert(files[file] != nil, "\(file).ttf is missing from LiteDSFonts")
     }
@@ -51,7 +51,7 @@ public enum LiteFont: String, CaseIterable, Sendable {
   private static let weightAxis = NSNumber(value: 0x7767_6874) // "wght"
 
   private func file(italic: Bool) -> String {
-    rawValue.replacingOccurrences(of: " ", with: "") + (italic && self != .sans ? "-Italic" : "")
+    rawValue.replacingOccurrences(of: " ", with: "") + (italic ? "-Italic" : "")
   }
 
   /// The name of one weight, for `Font.custom`. Asking for the family and a weight instead gives ExtraLight for Light.

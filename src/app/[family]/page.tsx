@@ -99,7 +99,7 @@ export default async function FamilyPage({ params }: { params: Promise<Params> }
         <CharacterViewer family={slug} faces={faces} names={getNames(normal.chars)} />
       </Section>
 
-      <Section id="weights" title={t.weightsTitle} lead={styles.includes("italic") ? t.weightsLead.both : t.weightsLead.upright}>
+      <Section id="weights" title={t.weightsTitle} lead={t.weightsLead}>
         <WeightList family={slug} className="mt-0" />
       </Section>
 

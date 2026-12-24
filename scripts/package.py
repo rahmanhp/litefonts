@@ -18,9 +18,11 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = ROOT / "packages" / "fonts"
 WEIGHTS = "200 800"
 
-# Slug, family, style, build file, base font (its file in sources/upstream and its em, see build.py).
+# Slug, family, style, build file, base font (its file in sources/upstream and its em, see build.py). Lite Sans Italic has
+# no base font: scripts/italic.py draws it from the upright.
 FACES = [
     ("lite-sans", "Lite Sans", "normal", "LiteSans[wght]", "Manrope", 2000),
+    ("lite-sans", "Lite Sans", "italic", "LiteSans-Italic[wght]", None, None),
     ("lite-mono", "Lite Mono", "normal", "LiteMono[wght]", "JetBrainsMono", 1018),
     ("lite-mono", "Lite Mono", "italic", "LiteMono-Italic[wght]", "JetBrainsMono-Italic", 1018),
     ("lite-serif", "Lite Serif", "normal", "LiteSerif[opsz,wght]", "Literata", 962),
@@ -128,11 +130,12 @@ def describe(face):
     """What the site's character viewer shows: heights, every character with its name, and the redrawn ones."""
     slug, _, style, build, upstream, em = face
     font = TTFont(ROOT / "fonts" / f"{build}.ttf")
-    base = TTFont(ROOT / "sources" / "upstream" / f"{upstream}.ttf")
-    scale = 2000 / em
-    cmap, base_cmap = font.getBestCmap(), base.getBestCmap()
-    chars = [c for c in sorted(cmap) if c > 0x20 and unicodedata.category(chr(c))[0] not in "ZCM"]
-    changed = [c for c in chars if c not in base_cmap or not same(outlines(font, c), outlines(base, c), scale)]
+    chars = [c for c in sorted(font.getBestCmap()) if c > 0x20 and unicodedata.category(chr(c))[0] not in "ZCM"]
+    changed = []
+    if upstream:
+        base = TTFont(ROOT / "sources" / "upstream" / f"{upstream}.ttf")
+        base_cmap, scale = base.getBestCmap(), 2000 / em
+        changed = [c for c in chars if c not in base_cmap or not same(outlines(font, c), outlines(base, c), scale)]
     os2 = font["OS/2"]
     return f"{slug}-{style}", {
         "cap": os2.sCapHeight,
@@ -169,6 +172,8 @@ def main():
         for name, size in pool.map(write_subset, jobs):
             print(f"{size / 1024:7.1f} KB  {name}")
         glyphs = dict(pool.map(describe, FACES))
+    # The whole italic is new, so the site marks the letters whose shape is new, as in the upright.
+    glyphs["lite-sans-italic"]["changed"] = glyphs["lite-sans-normal"]["changed"]
 
     for slug, faces in rules.items():
         (PACKAGE / f"{slug.removeprefix('lite-')}.css").write_text("\n".join(faces))

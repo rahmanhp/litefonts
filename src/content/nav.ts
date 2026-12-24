@@ -45,7 +45,7 @@ export const DOCS: NavGroup[] = [
   {
     label: "Typography",
     pages: [
-      { slug: "weights", label: "Weights and italics", description: "Every family runs from 200 to 800 in one variable file. Mono and Serif also have italics.", ready: true },
+      { slug: "weights", label: "Weights and italics", description: "Every family runs from 200 to 800 in one variable file, with a second one for italics.", ready: true },
       { slug: "features", label: "Letter options", description: "Alternate letters and number styles built into the fonts, turned on with one line of CSS.", ready: true },
       { slug: "mixing", label: "Mixing families", description: "The three fonts share a line box, so you can combine them without changing the line height.", ready: true },
       { slug: "languages", label: "Languages", description: "All three families cover Latin, Vietnamese, Greek and Cyrillic.", ready: true },

@@ -7,7 +7,14 @@ export type LiteSansName =
   | "LiteSans-Medium"
   | "LiteSans-SemiBold"
   | "LiteSans-Bold"
-  | "LiteSans-ExtraBold";
+  | "LiteSans-ExtraBold"
+  | "LiteSans-ExtraLightItalic"
+  | "LiteSans-LightItalic"
+  | "LiteSans-Italic"
+  | "LiteSans-MediumItalic"
+  | "LiteSans-SemiBoldItalic"
+  | "LiteSans-BoldItalic"
+  | "LiteSans-ExtraBoldItalic";
 
 /** Every weight of Lite Sans, for `useFonts` or `Font.loadAsync` of expo-font. */
 export declare const liteSans: Record<LiteSansName, number>;

@@ -29,9 +29,17 @@ final class LiteFontTests: XCTestCase {
   }
 
   func testItalics() {
+    XCTAssertEqual(PlatformFont.liteSans(size: 12, italic: true).fontName, "LiteSans-Italic")
     XCTAssertEqual(PlatformFont.liteMono(size: 12, italic: true).fontName, "LiteMono-Italic")
     XCTAssertEqual(PlatformFont.liteSerif(size: 12, italic: true).fontName, "LiteSerif-Italic")
     XCTAssertLessThan(width(.liteSerif(size: 100, italic: true)), width(.liteSerif(size: 100)) - 10)
+  }
+
+  /// The italic has the widths of the upright.
+  func testSansItalicWeights() {
+    for (weight, _, expected) in sansWidths {
+      XCTAssertEqual(width(.liteSans(size: 100, weight: weight, italic: true)), expected, accuracy: 1.5, "\(weight)")
+    }
   }
 
   func testMonoKeepsItsWidth() {
@@ -58,6 +66,7 @@ final class LiteFontTests: XCTestCase {
   func testSwiftUIWeights() throws {
     for (_, weight, expected) in sansWidths {
       XCTAssertEqual(CGFloat(try image(.liteSans(size: 100, weight: weight)).width), expected, accuracy: 3, "\(weight)")
+      XCTAssertEqual(CGFloat(try image(.liteSans(size: 100, weight: weight, italic: true)).width), expected, accuracy: 3, "\(weight) italic")
     }
   }
 
@@ -91,6 +100,7 @@ final class LiteFontTests: XCTestCase {
       ForEach(0..<weights.count, id: \.self) { i in
         HStack(spacing: 24) {
           Text("Lite Sans 0123").font(.liteSans(size: 28, weight: weights[i]))
+          Text("Italic").font(.liteSans(size: 28, weight: weights[i], italic: true))
           Text("Lite Mono 0123").font(.liteMono(size: 28, weight: weights[i]))
           Text("Italic").font(.liteMono(size: 28, weight: weights[i], italic: true))
           Text("Lite Serif 0123").font(.liteSerif(size: 28, weight: weights[i]))

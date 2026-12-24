@@ -7,4 +7,11 @@ exports.liteSans = {
   "LiteSans-SemiBold": require("./fonts/LiteSans-SemiBold.ttf"),
   "LiteSans-Bold": require("./fonts/LiteSans-Bold.ttf"),
   "LiteSans-ExtraBold": require("./fonts/LiteSans-ExtraBold.ttf"),
+  "LiteSans-ExtraLightItalic": require("./fonts/LiteSans-ExtraLightItalic.ttf"),
+  "LiteSans-LightItalic": require("./fonts/LiteSans-LightItalic.ttf"),
+  "LiteSans-Italic": require("./fonts/LiteSans-Italic.ttf"),
+  "LiteSans-MediumItalic": require("./fonts/LiteSans-MediumItalic.ttf"),
+  "LiteSans-SemiBoldItalic": require("./fonts/LiteSans-SemiBoldItalic.ttf"),
+  "LiteSans-BoldItalic": require("./fonts/LiteSans-BoldItalic.ttf"),
+  "LiteSans-ExtraBoldItalic": require("./fonts/LiteSans-ExtraBoldItalic.ttf"),
 };

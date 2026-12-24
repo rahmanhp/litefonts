@@ -1,7 +1,7 @@
 # @liteds/fonts-react-native
 
 Lite Sans, Lite Mono and Lite Serif for React Native and Expo: a TTF file per weight, from ExtraLight (200) to ExtraBold
-(800). Mono and Serif have italics. Part of the [Lite Design System](https://litedesignsystem.vercel.app).
+(800), upright and italic. Part of the [Lite Design System](https://litedesignsystem.vercel.app).
 
 ```bash
 npx expo install @liteds/fonts-react-native expo-font

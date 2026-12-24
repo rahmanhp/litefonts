@@ -15,6 +15,13 @@ internal object LiteSans {
         Font(R.font.lite_sans_semibold, FontWeight.SemiBold),
         Font(R.font.lite_sans_bold, FontWeight.Bold),
         Font(R.font.lite_sans_extrabold, FontWeight.ExtraBold),
+        Font(R.font.lite_sans_extralight_italic, FontWeight.ExtraLight, FontStyle.Italic),
+        Font(R.font.lite_sans_light_italic, FontWeight.Light, FontStyle.Italic),
+        Font(R.font.lite_sans_italic, FontWeight.Normal, FontStyle.Italic),
+        Font(R.font.lite_sans_medium_italic, FontWeight.Medium, FontStyle.Italic),
+        Font(R.font.lite_sans_semibold_italic, FontWeight.SemiBold, FontStyle.Italic),
+        Font(R.font.lite_sans_bold_italic, FontWeight.Bold, FontStyle.Italic),
+        Font(R.font.lite_sans_extrabold_italic, FontWeight.ExtraBold, FontStyle.Italic),
     )
 }
 

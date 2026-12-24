@@ -6,8 +6,8 @@ namespace LiteDS.Fonts;
 /// <summary>The three families of Lite Fonts, for <c>FontFamily</c>. Every weight from 200 to 800 works.</summary>
 public static class LiteFonts
 {
-    /// <summary>Lite Sans, for interfaces and headlines. It has no italic, so Windows slants the letters.</summary>
-    public static FontFamily Sans => new("ms-appx:///LiteDS.Fonts/LiteSans.ttf#Lite Sans");
+    /// <summary>Lite Sans, for interfaces and headlines, upright and italic.</summary>
+    public static FontFamily Sans => new("ms-appx:///LiteDS.Fonts/LiteSans.ttc#Lite Sans");
 
     /// <summary>Lite Mono, for code and data, upright and italic.</summary>
     public static FontFamily Mono => new("ms-appx:///LiteDS.Fonts/LiteMono.ttc#Lite Mono");

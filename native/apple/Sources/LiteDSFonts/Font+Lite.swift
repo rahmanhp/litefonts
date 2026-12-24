@@ -2,8 +2,10 @@ import SwiftUI
 
 extension Font {
   /// Lite Sans. It grows with the text size the person picked, like the text style in `relativeTo`.
-  public static func liteSans(size: CGFloat, weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
-    lite(.sans, size, weight, false, style)
+  public static func liteSans(
+    size: CGFloat, weight: Font.Weight = .regular, italic: Bool = false, relativeTo style: Font.TextStyle = .body
+  ) -> Font {
+    lite(.sans, size, weight, italic, style)
   }
 
   /// Lite Mono. It grows with the text size the person picked, like the text style in `relativeTo`.

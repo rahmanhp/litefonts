@@ -77,7 +77,7 @@ export const en = {
   families: {
     sans: {
       title: "Lite Sans",
-      description: "The interface font of Lite: round dots, a tailed l and clear numbers. For buttons, forms, tables and headlines.",
+      description: "The interface font of Lite: round dots, a tailed l and clear numbers. For buttons, forms, tables and headlines. With italics.",
       use: "Interfaces and headlines",
       sample: "Everything in its place",
       text: "Good interface text goes unnoticed. The dots are round, the l has a tail so it never passes for a capital I, and numbers can line up in columns when a table needs them.",
@@ -115,7 +115,7 @@ export const en = {
     families: {
       eyebrow: "Families",
       title: "One for each job.",
-      lead: "Seven weights in every family, from ExtraLight to ExtraBold. Mono and Serif also have italics.",
+      lead: "Seven weights in every family, from ExtraLight to ExtraBold, each upright and italic.",
       open: (name: string) => `See ${name}`,
       download: "Download",
     },
@@ -178,7 +178,7 @@ export const en = {
     install: "How to install",
     tryTitle: "Try it",
     weightsTitle: "Weights",
-    weightsLead: { both: "Seven weights, upright and italic. The font is variable, so every value in between works too.", upright: "Seven weights. The font is variable, so every value in between works too." },
+    weightsLead: "Seven weights, upright and italic. The font is variable, so every value in between works too.",
     italic: "Italic",
     charactersTitle: "Characters",
     charactersLead: "Pick a character to see it large, with its guide lines. A blue dot marks the ones redrawn for Lite.",
@@ -229,7 +229,7 @@ export const en = {
     title: "Download",
     description: "Every weight from 200 to 800 as TTF, OTF and WOFF2, plus the variable fonts. For websites, use the npm package: its files are smaller.",
     all: { eyebrow: "All families", title: "Lite Fonts", text: "Lite Sans, Lite Mono and Lite Serif in one ZIP, with the license." },
-    family: { eyebrow: "One family", text: { sans: "Seven weights, 200 to 800.", mono: "Seven weights, 200 to 800, upright and italic.", serif: "Seven weights, 200 to 800, upright and italic. The variable files add optical size." } },
+    family: { eyebrow: "One family", text: { sans: "Seven weights, 200 to 800, upright and italic.", mono: "Seven weights, 200 to 800, upright and italic.", serif: "Seven weights, 200 to 800, upright and italic. The variable files add optical size." } },
     zip: (name: string) => `Download ${name}`,
     contents: {
       eyebrow: "In every ZIP",

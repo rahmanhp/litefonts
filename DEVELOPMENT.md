@@ -64,6 +64,8 @@ npm run native:build                  # fonts → native and packages/fonts-reac
 
 - `build.py` holds the settings and the changes per family, `edits.py` and `shapes.py` the drawing helpers. A shape is
   edited at every end of the weight and optical size axes, so all weights in between follow.
+- `italic.py` draws Lite Sans Italic, because Manrope has none: it slants the finished upright by 9 degrees, then moves
+  each edge back until the strokes have their old thickness. A change to the upright shows up in the italic by itself.
 - `static.py` cuts the variable fonts at each weight, removes overlaps and turns the curves into cubic ones for the OTF.
   Lite Serif is cut at its default optical size.
 - `package.py` splits each font by script (Latin, extended Latin, Vietnamese, Greek, Cyrillic, symbols), writes the

@@ -8,7 +8,7 @@ import androidx.compose.ui.text.font.FontFamily
  * An app that shrinks its resources keeps only the families it uses.
  */
 public object LiteFonts {
-    /** For interfaces and headlines. It has no italic, so Android slants the letters when you ask for one. */
+    /** For interfaces and headlines, upright and italic. */
     public val Sans: FontFamily get() = LiteSans.family
 
     /** For code and data, upright and italic. */

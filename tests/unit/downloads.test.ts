@@ -7,7 +7,8 @@ describe("static files", () => {
   const expected = FAMILY_SLUGS.flatMap((slug) => staticFiles(FAMILIES[slug])).sort();
 
   it("names every weight and italic", () => {
-    expect(expected).toHaveLength(35);
+    expect(expected).toHaveLength(42);
+    expect(expected).toContain("LiteSans-Italic");
     expect(expected).toContain("LiteMono-SemiBoldItalic");
     expect(expected).toContain("LiteSerif-Italic");
   });

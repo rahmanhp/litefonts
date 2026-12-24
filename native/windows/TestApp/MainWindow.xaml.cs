@@ -34,6 +34,7 @@ public sealed partial class MainWindow : Window
             Expect("StaticResource", FromResource.ActualWidth, 835);
             Expect("x:Bind", FromCode.ActualWidth, 835);
             Expect("The font of every control", Control.ActualWidth, 802.5);
+            Expect("Width of l in Sans Italic", await InkWidth(LiteFonts.Sans), 35.1);
             Expect("Width of l in Serif Italic", await InkWidth(LiteFonts.Serif), 53.5);
             Expect("Width of l in Mono Italic", await InkWidth(LiteFonts.Mono), 82.6);
             await TakeSample();
@@ -64,6 +65,7 @@ public sealed partial class MainWindow : Window
         var expected = new (string Name, FontFamily Family, FontStyle Style, double[] Widths)[]
         {
             ("Sans", LiteFonts.Sans, FontStyle.Normal, [770.35, 802.5, 835, 867.1]),
+            ("Sans Italic", LiteFonts.Sans, FontStyle.Italic, [770.35, 802.5, 835, 867.1]),
             ("Mono", LiteFonts.Mono, FontStyle.Normal, [884.25, 884.25, 884.25, 884.25]),
             ("Mono Italic", LiteFonts.Mono, FontStyle.Italic, [884.25, 884.25, 884.25, 884.25]),
             ("Serif", LiteFonts.Serif, FontStyle.Normal, [777.55, 850.4, 889, 953.55]),
@@ -105,6 +107,7 @@ public sealed partial class MainWindow : Window
                 Text = text, FontFamily = family, FontStyle = style, FontSize = 28, FontWeight = new FontWeight((ushort)weight), Foreground = new SolidColorBrush(Colors.Black),
             });
             Add("Lite Sans 0123", LiteFonts.Sans);
+            Add("Italic", LiteFonts.Sans, FontStyle.Italic);
             Add("Lite Mono 0123", LiteFonts.Mono);
             Add("Italic", LiteFonts.Mono, FontStyle.Italic);
             Add("Lite Serif 0123", LiteFonts.Serif);

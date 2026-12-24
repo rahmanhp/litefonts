@@ -31,7 +31,7 @@ export const FAMILIES: Record<FamilySlug, Family> = {
     slug: "sans",
     name: "Lite Sans",
     className: "font-sans",
-    styles: ["normal"],
+    styles: ["normal", "italic"],
     features: ["zero", "ss01", "ss02", "tnum"],
     basedOn: { name: "Manrope", href: "https://github.com/googlefonts/manrope" },
   },

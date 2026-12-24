@@ -3,6 +3,17 @@
 Written by hand before each release. The website shows the same notes at `/changelog`
 (`src/content/pages/changelog.mdx`).
 
+## [0.0.1] — Unreleased
+
+Lite Sans gets its italic.
+
+- Lite Sans Italic in seven weights, 200 to 800, with the same characters, widths and letter options as the upright.
+- The italic in every package and download: `@liteds/fonts`, `@liteds/fonts-react-native`, `LiteDSFonts` (Swift),
+  `io.github.rahmanhp:liteds-fonts` (Android), `LiteDS.Fonts` (Windows) and the ZIP files.
+- An `italic` parameter on `liteSans` in Swift.
+- On Windows, Lite Sans is now `LiteSans.ttc`. Update the path if you wrote `LiteSans.ttf` in your `App.xaml`.
+- Text in Lite Sans that a browser or app slanted by itself now uses the real italic after the update.
+
 ## [0.0.0] — 2026-12-25
 
 The first release of Lite Fonts, as part of the Lite Design System.

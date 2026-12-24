@@ -9,7 +9,7 @@
         <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
         <fonts:LiteFontResources />
       </ResourceDictionary.MergedDictionaries>
-      <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///LiteDS.Fonts/LiteSans.ttf#Lite Sans</FontFamily>
+      <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///LiteDS.Fonts/LiteSans.ttc#Lite Sans</FontFamily>
     </ResourceDictionary>
   </Application.Resources>
 </Application>

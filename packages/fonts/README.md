@@ -1,7 +1,7 @@
 # @liteds/fonts
 
-Lite Sans, Lite Mono and Lite Serif: three variable font families with weights 200 to 800 that share one line box. Mono
-and Serif have italics. Part of the [Lite Design System](https://litedesignsystem.vercel.app).
+Lite Sans, Lite Mono and Lite Serif: three variable font families with weights 200 to 800 that share one line box,
+each upright and italic. Part of the [Lite Design System](https://litedesignsystem.vercel.app).
 
 ```bash
 npm install @liteds/fonts

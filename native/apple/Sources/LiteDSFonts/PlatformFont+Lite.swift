@@ -3,8 +3,8 @@ import UIKit
 
 extension UIFont {
   /// Lite Sans at a fixed size.
-  public static func liteSans(size: CGFloat, weight: UIFont.Weight = .regular) -> UIFont {
-    LiteFont.sans.font(size: size, weight: axisValue(weight.rawValue), italic: false) as UIFont
+  public static func liteSans(size: CGFloat, weight: UIFont.Weight = .regular, italic: Bool = false) -> UIFont {
+    LiteFont.sans.font(size: size, weight: axisValue(weight.rawValue), italic: italic) as UIFont
   }
 
   /// Lite Mono at a fixed size.
@@ -23,8 +23,8 @@ import AppKit
 
 extension NSFont {
   /// Lite Sans at a fixed size.
-  public static func liteSans(size: CGFloat, weight: NSFont.Weight = .regular) -> NSFont {
-    LiteFont.sans.font(size: size, weight: axisValue(weight.rawValue), italic: false) as NSFont
+  public static func liteSans(size: CGFloat, weight: NSFont.Weight = .regular, italic: Bool = false) -> NSFont {
+    LiteFont.sans.font(size: size, weight: axisValue(weight.rawValue), italic: italic) as NSFont
   }
 
   /// Lite Mono at a fixed size.
