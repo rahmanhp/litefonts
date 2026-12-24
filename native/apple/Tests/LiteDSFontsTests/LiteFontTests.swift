@@ -11,7 +11,8 @@ private typealias PlatformFont = NSFont
 
 /// Width of "Hamburgefonstiv" at 100pt, as HarfBuzz measures it in the variable fonts.
 private let sansWidths: [(PlatformFont.Weight, Font.Weight, CGFloat)] = [
-  (.thin, .thin, 770.35), (.regular, .regular, 802.5), (.semibold, .semibold, 835), (.heavy, .heavy, 867.1),
+  (.thin, .thin, 770.35), (.light, .light, 786.6), (.regular, .regular, 802.5), (.medium, .medium, 818.7),
+  (.semibold, .semibold, 835), (.bold, .bold, 850.9), (.heavy, .heavy, 867.1),
 ]
 private let sample = "Hamburgefonstiv"
 
@@ -52,7 +53,7 @@ final class LiteFontTests: XCTestCase {
     return try XCTUnwrap(renderer.cgImage)
   }
 
-  /// SwiftUI finds every weight of the variable font by the family name.
+  /// SwiftUI finds every weight of the variable font.
   @MainActor
   func testSwiftUIWeights() throws {
     for (_, weight, expected) in sansWidths {
@@ -63,7 +64,22 @@ final class LiteFontTests: XCTestCase {
   @MainActor
   func testSwiftUIItalic() throws {
     let upright = try image(.liteSerif(size: 100)).width
-    XCTAssertLessThan(try image(.liteSerif(size: 100).italic()).width, upright - 10)
+    XCTAssertLessThan(try image(.liteSerif(size: 100, italic: true)).width, upright - 10)
+    XCTAssertEqual(CGFloat(try image(.liteMono(size: 100, weight: .light, italic: true)).width), 884.25, accuracy: 3)
+  }
+
+  /// Every file has seven weights, each wider than the one before in Lite Serif.
+  @MainActor
+  func testEveryWeightHasItsOwnName() throws {
+    for (file, names) in LiteFont.names {
+      XCTAssertEqual(names.keys.sorted(), Array(stride(from: 200, through: 800, by: 100)), "\(file): \(names)")
+      XCTAssertEqual(Set(names.values).count, 7, "\(file): \(names)")
+    }
+    let weights: [Font.Weight] = [.thin, .light, .regular, .medium, .semibold, .bold, .heavy]
+    for italic in [false, true] {
+      let widths = try weights.map { try image(.liteSerif(size: 100, weight: $0, italic: italic)).width }
+      XCTAssertEqual(widths, Array(Set(widths)).sorted(), "italic: \(italic)")
+    }
   }
 
   /// Saves a picture of every family and weight when LITE_SAMPLE names a file.
@@ -76,9 +92,9 @@ final class LiteFontTests: XCTestCase {
         HStack(spacing: 24) {
           Text("Lite Sans 0123").font(.liteSans(size: 28, weight: weights[i]))
           Text("Lite Mono 0123").font(.liteMono(size: 28, weight: weights[i]))
-          Text("Italic").font(.liteMono(size: 28, weight: weights[i]).italic())
+          Text("Italic").font(.liteMono(size: 28, weight: weights[i], italic: true))
           Text("Lite Serif 0123").font(.liteSerif(size: 28, weight: weights[i]))
-          Text("Italic").font(.liteSerif(size: 28, weight: weights[i]).italic())
+          Text("Italic").font(.liteSerif(size: 28, weight: weights[i], italic: true))
         }
       }
     }

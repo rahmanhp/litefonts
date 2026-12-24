@@ -34,7 +34,7 @@ struct Invoice: View {
     VStack(alignment: .leading) {
       Text("Invoice 1041").font(.liteSans(size: 22, weight: .semibold, relativeTo: .title2))
       Text("INV-1041-B").font(.liteMono(size: 15))
-      Text("Thank you for your order.").font(.liteSerif(size: 17).italic())
+      Text("Thank you for your order.").font(.liteSerif(size: 17, italic: true))
     }
   }
 }
@@ -44,6 +44,7 @@ struct Invoice: View {
 | --- | --- | --- |
 | `size` | `CGFloat` | required |
 | `weight` | `Font.Weight` | `.regular` |
+| `italic` | `Bool`, Mono and Serif only | `false` |
 | `relativeTo` | `Font.TextStyle` | `.body` |
 
 To use one font in the whole app, set it on the root view:
@@ -66,5 +67,5 @@ field.font = .liteMono(size: 13, italic: true) // AppKit
 The fonts go from 200 to 800, so `.ultraLight` and `.thin` both give ExtraLight, and `.heavy` and `.black` both give ExtraBold.
 
 <Callout title="Using a font by its name">
-  Call `LiteFont.register()` when your app starts, then use the family names “Lite Sans”, “Lite Mono” and “Lite Serif”, for example with `Font.custom`.
+  Call `LiteFont.register()` when your app starts, then use the family names “Lite Sans”, “Lite Mono” and “Lite Serif”, for example in Interface Builder.
 </Callout>
