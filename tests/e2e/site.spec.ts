@@ -65,7 +65,7 @@ test.describe("site shell", () => {
       return page.getByRole("dialog");
     };
     const expectDefault = async (scope: Awaited<ReturnType<typeof openSidebar>>) => {
-      await expect(scope.getByRole("button", { expanded: true })).toHaveText(["Getting started", "Lite ecosystem"]);
+      await expect(scope.getByRole("button", { expanded: true })).toHaveText(["Web", "Lite ecosystem"]);
       await expect(scope.getByRole("link", { name: "CSS", exact: true })).toHaveAttribute("aria-current", "page");
       await expect(scope.getByRole("link", { name: "FAQ", exact: true })).toBeHidden();
     };
@@ -75,7 +75,7 @@ test.describe("site shell", () => {
 
     // Sections open and close by hand, and a reload goes back to the default.
     await scope.getByRole("button", { name: "More", exact: true }).click();
-    await scope.getByRole("button", { name: "Getting started", exact: true }).click();
+    await scope.getByRole("button", { name: "Web", exact: true }).click();
     await expect(scope.getByRole("link", { name: "FAQ", exact: true })).toBeVisible();
     await expect(scope.getByRole("link", { name: "CSS", exact: true })).toBeHidden();
     await page.reload();

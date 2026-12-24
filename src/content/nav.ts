@@ -22,10 +22,15 @@ export const DOCS: NavGroup[] = [
     label: "Getting started",
     pages: [
       { slug: "", label: "Overview", title: "Getting started", description: "Add Lite Sans, Lite Mono and Lite Serif to a website, an app or your computer.", ready: true },
+      { slug: "desktop", label: "Figma and desktop", title: "Using Figma and desktop apps", description: "Install the TTF files on your computer to use them in Figma, Office and other apps.", ready: true },
+    ],
+  },
+  {
+    label: "Web",
+    pages: [
       { slug: "css", label: "CSS", title: "Using CSS", description: "Import the stylesheets from npm, link them from the CDN, or host the files yourself.", ready: true },
       { slug: "react", label: "Next.js and React", title: "Using Next.js and React", description: "Import the stylesheet once in your layout. No font component or loader is needed.", ready: true },
       { slug: "tailwind", label: "Tailwind CSS", title: "Using Tailwind CSS", description: "Point Tailwind’s font tokens at Lite Fonts, on their own or together with the Lite Design System.", ready: true },
-      { slug: "desktop", label: "Figma and desktop", title: "Using Figma and desktop apps", description: "Install the TTF files on your computer to use them in Figma, Office and other apps.", ready: true },
     ],
   },
   {
