@@ -7,6 +7,7 @@ import ots
 import uharfbuzz as hb
 from fontTools.pens.areaPen import AreaPen
 from fontTools.pens.boundsPen import BoundsPen
+from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
 
 from build import ASCENT, DESCENT, DIAGONALS, FONTS, OUT, SYMBOLS, UPM, UPSTREAM, WEIGHTS, variants
@@ -21,6 +22,12 @@ def shape(path, text, features=None, variations=None):
     buffer.guess_segment_properties()
     hb.shape(font, buffer, features or {})
     return [font.glyph_to_string(i.codepoint) for i in buffer.glyph_infos], [p.x_advance for p in buffer.glyph_positions]
+
+
+def outline(font, name, location):
+    pen = RecordingPen()
+    font.getGlyphSet(location=location)[name].draw(pen)
+    return [point for _, points in pen.value for point in points]
 
 
 def check(spec):
@@ -87,6 +94,10 @@ def check(spec):
     feature = "ss01" if spec["family"] == "Lite Mono" else "zero"
     expect(shape(path, "0")[0] != shape(path, "0", {feature: True})[0], f"{feature} does not change the zero")
     if spec["family"] == "Lite Sans":
+        for name in ("S", "s"):  # only the two cuts at the ends move, never the spine
+            ours, theirs = (outline(f, name, {"wght": 400}) for f in (font, base))
+            moved = [p for p, q in zip(ours, theirs) if max(abs(p[0] - q[0] * scale), abs(p[1] - q[1] * scale)) > 3]
+            expect(len(ours) == len(theirs) and len(moved) <= 4, f"the middle of the {name} is not that of the base font")
         expect(shape(path, "I", {"ss01": True})[0] == ["I.ss01"], "ss01 does nothing")
         expect(shape(path, "aá", {"ss02": True})[0] == ["a.ss02", "aacute.ss02"], "ss02 does nothing")
         expect(shape(path, "0", {"zero": True, "tnum": True})[0] == ["zero.tf.zero"], "zero with tnum")

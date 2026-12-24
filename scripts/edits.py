@@ -41,6 +41,16 @@ def move(points, indexes, dx=0, dy=0):
     return [(x + dx, y + dy, on) if i in indexes else (x, y, on) for i, (x, y, on) in enumerate(points)]
 
 
+def stretch(points, indexes, anchor, scale, angle=0):
+    """Moves points up or down, away from the height `anchor`, along a slant of `angle`."""
+    out = list(points)
+    for i in indexes:
+        x, y, on = points[i]
+        dy = (y - anchor) * (scale - 1)
+        out[i] = (x + dy * angle, y + dy, on)
+    return out
+
+
 def base_letter(cp):
     return unicodedata.normalize("NFD", chr(cp))[0]
 
@@ -49,7 +59,11 @@ def base_letter(cp):
 
 
 def find_ball(points):
-    """The part of a contour that draws a ball: (extreme, neck, step), or None. Looks at one end of the axes only."""
+    """The part of a contour that draws a ball: (extreme, neck, step, inside), or None. Looks at one end of the axes only.
+
+    `inside` tells how the inner side of the stroke leaves the ball: "arch" when it runs on into the top or bottom of
+    an arch, like in a c, "stem" when it goes up or down, like the ear of the g, and None for longer curves.
+    """
     n = len(points)
     on = [i for i in range(n) if points[i][2]]
     if len(on) < 6:
@@ -73,13 +87,17 @@ def find_ball(points):
             gaps = [(b - e) * step % n, (c - b) * step % n, (neck - c) * step % n]
             if max(gaps) > 4 or min(gaps[:2]) < 2:
                 continue
-            return e, neck, step
+            run = (after - neck) * step % n
+            low, end = points[(after - step) % n], points[after]
+            if run in (3, 4) and abs(end[1] - low[1]) < 0.3 * abs(end[0] - low[0]):
+                return e, (after - 3 * step) % n, step, "arch"
+            return e, neck, step, "stem" if run == 3 else None
     return None
 
 
 def cut_ball(points, found):
     """Replaces a ball with a flat cut, like the end of a broad pen stroke."""
-    e, neck, step = found
+    e, neck, step, inside = found
     n = len(points)
     if step == -1:
         points = points[::-1]
@@ -94,13 +112,20 @@ def cut_ball(points, found):
     away = 1 if bottom > ey else -1
     nx, ny, _ = points[neck]
     px = ex + side * width
-    new = [
-        (ex, ey, 1),
-        (ex, ey + away * width * 0.22, 1),
-        (px, ey + away * width * 0.06, 1),
-        (px, points[neck + 1][1], 0),
-    ]
-    out = new + points[neck + 1 :]
+    if not inside and abs(nx - px) < 0.2 * width:
+        px = nx  # the cut meets the stroke where the ball began
+    py = ey + away * width * 0.06
+    new = [(ex, ey, 1), (ex, ey + away * width * 0.22, 1), (px, py, 1)]
+    if inside:  # one even curve, without the hollow where the ball began
+        (x0, y0, _), (x1, y1, _) = points[neck + 2 : neck + 4]
+        if inside == "arch":
+            corner = px, y1 + (y0 - y1) * (px - x1) / (x0 - x1)
+        else:
+            corner = x1 + (x0 - x1) * (py - y1) / (y0 - y1), py
+        new += [(x + (corner[0] - x) * (1 - K), y + (corner[1] - y) * (1 - K), 0) for x, y in ((px, py), (x1, y1))]
+        out = new + points[neck + 3 :]
+    else:
+        out = new + [(px, points[neck + 1][1], 0)] + points[neck + 1 :]
     return out[::-1] if step == -1 else out
 
 
@@ -133,22 +158,34 @@ def curve_ends(points, i):
 
 
 def flat_cuts(points):
-    """Pairs of points that end a curved stroke with a slanted cut, like the two ends of a c."""
+    """Pairs of points that end a curved stroke with a slanted cut, like the two ends of a c.
+
+    The outline turns back at a cut. Where it runs on in the same direction, the line is a side of the stroke, like the
+    middle of an S, and stays as it is. So do the corners of a counter.
+    """
+    if shapes.area(points) > 0:
+        return []
     n = len(points)
     out = []
     for i in range(n):
         j = (i + 1) % n
         (x0, y0, a), (x1, y1, b) = points[i], points[j]
-        if a and b and not points[i - 1][2] and not points[(j + 1) % n][2] and 0 < abs(y1 - y0) < 0.6 * abs(x1 - x0):
+        before, after = points[i - 1], points[(j + 1) % n]
+        turns_back = (x0 - before[0]) * (after[0] - x1) + (y0 - before[1]) * (after[1] - y1) < 0
+        if a and b and not before[2] and not after[2] and turns_back and 0 < abs(y1 - y0) < 0.6 * abs(x1 - x0):
             out.append((i, j))
     return out
 
 
 def cut_flat(points, pairs):
+    """Both ends of the cut slide along their curve to the same height, so the curve keeps its shape."""
     points = list(points)
     for i, j in pairs:
         y = (points[i][1] + points[j][1]) / 2
-        points[i], points[j] = (points[i][0], y, 1), (points[j][0], y, 1)
+        for k, next_ in ((i, i - 1), (j, (j + 1) % len(points))):
+            (x0, y0, _), (x1, y1, _) = points[next_], points[k]
+            slope = max(-1.2, min(1.2, (x1 - x0) / (y1 - y0))) if abs(y1 - y0) > 1 else 0
+            points[k] = (x1 + (y - y1) * slope, y, 1)
     return points
 
 
@@ -237,6 +274,26 @@ def y_tail(points, left, right, bar, end, turn):
     return out
 
 
+def along(points, steps=16):
+    """Points on a closed curve."""
+    whole = []
+    for i, p in enumerate(points):
+        whole.append(p)
+        q = points[(i + 1) % len(points)]
+        if not p[2] and not q[2]:
+            whole.append(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 1))
+    out = []
+    for i, (x, y, on) in enumerate(whole):
+        if on:
+            out.append((x, y))
+            continue
+        (x0, y0, _), (x1, y1, _) = whole[i - 1], whole[(i + 1) % len(whole)]
+        for t in (k / steps for k in range(1, steps)):
+            a, b, c = (1 - t) ** 2, 2 * t * (1 - t), t * t
+            out.append((a * x0 + b * x + c * x1, a * y0 + b * y + c * y1))
+    return out
+
+
 def straight_six(points, inner, height, angle=32):
     """A 6 with a round bowl and a straight stem that leaves it at a tangent. points: the old outline, inner: its counter."""
     a, b = span(points), span(inner)
@@ -248,14 +305,16 @@ def straight_six(points, inner, height, angle=32):
         y = outer_span[1] + (p[1] - b[1]) / (b[3] - b[1]) * (outer_span[3] - outer_span[1])
         return x, y, p[2]
 
-    def edge(box):
-        cx, cy, rx, ry = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2, (box[2] - box[0]) / 2, (box[3] - box[1]) / 2
-        c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
-        x, y = cx - rx * c, cy + ry * s
-        return (x, y), (x + (height - y) * (rx * s) / (ry * c), height)
+    def edge(curve):
+        """The line that touches the upper left of the curve."""
+        x0, y0, x1, y1 = span(curve)
+        dx, dy = (x1 - x0) * math.sin(math.radians(angle)), (y1 - y0) * math.cos(math.radians(angle))
+        x, y = max(along(curve), key=lambda p: p[1] * dx - p[0] * dy)
+        return (x, y), (x + (height - y) * dx / dy, height)
 
-    (o0, o1), (i0, i1) = edge(outer_span), edge(b)
-    return [shapes.ink([onto(p) for p in inner]), shapes.hole(inner), shapes.poly([o0, o1, i1, i0])]
+    bowl = [onto(p) for p in inner]
+    (o0, o1), (i0, i1) = edge(bowl), edge(inner)
+    return [shapes.ink(bowl), shapes.hole(inner), shapes.poly([o0, o1, i1, i0])]
 
 
 def turned(contours):

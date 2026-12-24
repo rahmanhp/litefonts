@@ -553,8 +553,8 @@ def redraw_sans(font):
     def spur(points, axes, location):
         c = contours_at(Outline.read(font, "I"), axes)[0][0]
         w = edits.span(c)[2] - edits.span(c)[0]
-        right = max(p[0] for p in points)
-        return [points, shapes.poly([(right - w, 0), (right - w, 600), (right, 600), (right, 0)])]
+        right, top = max(p[0] for p in points), points[31][1]  # up to the top of the bar, so the right side is one line
+        return [points, shapes.poly([(right - w, 0), (right - w, top), (right, top), (right, 0)])]
 
     g = contours_at(Outline.read(font, "G"), None)[0]
     bar = min(range(len(g)), key=lambda i: len(g[i]))
@@ -618,7 +618,13 @@ def redraw_sans_frequent(font):
         return [edits.move(edits.move(points, {1, 2}, dx=-200), {0}, dx=-0.17 * w)]
 
     redraw_part(font, "R", 1, leg)
-    redraw_part(font, "R", 0, lambda p, a, l: [edits.move(p, {12}, dy=p[13][1] - p[12][1])])  # the old leg hid this step
+
+    def bowl(points, axes, location):  # the old leg hid the end of the bowl; its lower half now mirrors the upper one
+        middle = points[2][1] + points[13][1]
+        lower = [(x, middle - y, on) for x, y, on in points[2:9][::-1]]
+        return [points[:10] + lower + points[14:]]
+
+    redraw_part(font, "R", 0, bowl)
     for name in ("six", "six.tf", "nine", "nine.tf"):
         if name not in drawn:
             continue
@@ -689,8 +695,22 @@ def redraw_mono(font):
         return [points, lean(shapes.poly([(x0, 0), (x0, bar), (x1, bar), (x1, 0)]))]
 
     redraw_part(font, "r", 0, foot)
-    redraw_part(font, "M", 0, lambda p, a, l: [edits.move(p, {3, 4, 5, 6, 7, 8, 9, 20, 21}, dx=-300 * angle, dy=-300)])
-    redraw_part(font, "W", 0, lambda p, a, l: [edits.move(p, {12, 13, *range(27, 36)}, dx=-380 * angle, dy=-380)])
+
+    # The middle of the M goes down and that of the W too. Stretching the strokes keeps their sides straight.
+    def deep(points, axes, location):
+        top, notch, low = points[2][1], points[22][1], points[21][1]
+        scale = (notch - low + 300) / (notch - low)
+        points = edits.stretch(points, range(3, 10), top, scale, angle)
+        return [edits.stretch(points, (20, 21), notch, scale, angle)]
+
+    def short(points, axes, location):
+        notch, top = points[7][1], points[12][1]
+        scale = (top - 380 - notch) / (top - notch)
+        points = edits.stretch(points, range(8, 21), notch, scale, angle)
+        return [edits.stretch(points, range(27, 36), 0, scale, angle)]
+
+    redraw_part(font, "M", 0, deep)
+    redraw_part(font, "W", 0, short)
     redraw_part(font, "t", 0, lambda p, a, l: [edits.move(p, {8}, dx=-0.7 * angle * (p[9][0] - p[8][0]), dy=-0.7 * (p[9][0] - p[8][0]))])
 
     # The slashed zero becomes the default; the zero with a bar inside stays as ss01.
@@ -722,11 +742,12 @@ def redraw_serif(font):
     angle = math.tan(math.radians(-font["post"].italicAngle))
     # Marks and quotes are balls by design; only strokes of letters and figures get the flat cut.
     keep = ("quote", "hook", "comma", "caron", "breve", "uni02", "uni03", "uni1FF", "integral", "section", "partialdiff", "semicolon", "florin", "omega")
+    balls = {"kappa": (27, 34, 1, "stem"), "lambda": (32, 22, -1, "arch")}  # find_ball sees these two back to front
     cut = []
     for name in [] if angle else simple(font):  # the italic already ends its strokes with a slanted cut
         if name.startswith(keep) or "horn" in name:
             continue
-        found = [edits.find_ball(c) for c in contours_at(Outline.read(font, name), None)[0]]
+        found = [balls.get(name) or edits.find_ball(c) for c in contours_at(Outline.read(font, name), None)[0]]
         if any(found):
 
             def edit(contours, advance, axes, location, found=found):
