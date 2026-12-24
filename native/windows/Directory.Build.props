@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <!-- One version for the website and every package: the root package.json. -->
+    <LiteRoot>$(MSBuildThisFileDirectory)..\..\</LiteRoot>
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(LiteRoot)package.json')), '(?&lt;="version": ")[^"]+').Value)</Version>
+    <WindowsAppSdkVersion>1.8.260921001</WindowsAppSdkVersion>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+</Project>

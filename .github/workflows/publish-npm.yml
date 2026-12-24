@@ -1,8 +1,8 @@
 name: Publish npm packages
 
-# Manual only: Actions → "Publish npm packages" → Run workflow. Publishes @liteds/fonts, whose files are built and committed
-# by scripts/package.py.
-# Uses npm Trusted Publishing (OIDC): no token. The package lists this repo and this workflow file
+# Manual only: Actions → "Publish npm packages" → Run workflow. Publishes @liteds/fonts and
+# @liteds/fonts-react-native, whose files are built and committed (scripts/package.py, scripts/build-native.ts).
+# Uses npm Trusted Publishing (OIDC): no token. Each package lists this repo and this workflow file
 # (publish-npm.yml) as its trusted publisher on npmjs.com (package → Settings → Trusted publishing).
 # A brand-new package can only get a trusted publisher once it exists on npm: see DEVELOPMENT.md for its first publish.
 # The repository is public, so npm adds a provenance statement.
@@ -23,7 +23,7 @@ permissions:
   id-token: write # lets npm verify this workflow (Trusted Publishing)
 
 env:
-  PACKAGES: fonts
+  PACKAGES: fonts fonts-react-native
 
 jobs:
   publish:

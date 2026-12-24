@@ -1,0 +1,11 @@
+<Project>
+  <!-- Puts the fonts in the app as ms-appx:///LiteDS.Fonts/…, with or without an MSIX package. -->
+  <ItemGroup>
+    <Content Include="$(MSBuildThisFileDirectory)..\fonts\*">
+      <Link>LiteDS.Fonts\%(Filename)%(Extension)</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Visible>false</Visible>
+      <Pack>false</Pack>
+    </Content>
+  </ItemGroup>
+</Project>

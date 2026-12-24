@@ -1,0 +1,100 @@
+name: Native packages
+
+# Compiles and tests the Swift, Android and Windows packages, each on its own system, when their files change, by hand, and
+# before a publish (publish-native.yml). Each job saves a picture of every font. Publishes nothing.
+on:
+  push:
+    branches: [dev, staging]
+    paths:
+      - "native/**"
+      - "!native/**.md"
+      - "Package.swift"
+      - ".github/workflows/native.yml"
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  apple:
+    name: Swift (macOS and iOS)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: swift test
+        env:
+          LITE_SAMPLE: ${{ github.workspace }}/macos.png
+      - name: Test on an iOS simulator
+        run: |
+          device=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          ios = [d["udid"] for runtime, list in sorted(devices.items()) if "SimRuntime.iOS" in runtime for d in list if d["name"].startswith("iPhone")]
+          print(ios[-1])')
+          TEST_RUNNER_LITE_SAMPLE="$GITHUB_WORKSPACE/ios.png" xcodebuild test -quiet -scheme LiteDSFonts -destination "id=$device"
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: sample-apple
+          path: "*.png"
+          retention-days: 7
+
+  android:
+    name: Android (Jetpack Compose)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: native/android
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+          cache-dependency-path: |
+            native/android/**/*.gradle.kts
+            native/android/gradle/libs.versions.toml
+            native/android/gradle/wrapper/gradle-wrapper.properties
+            .github/workflows/native.yml
+      - run: ./gradlew testDebugUnitTest lintRelease publishToMavenLocal
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: sample-android
+          path: native/android/fonts/build/samples/*.png
+          retention-days: 7
+
+  windows:
+    name: Windows (WinUI 3)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: native/windows
+    steps:
+      - uses: actions/checkout@v7
+      - run: dotnet pack LiteDS.Fonts -c Release -o artifacts
+      - name: Build an app with the package
+        run: dotnet build TestApp -c Release -p:Platform=x64 -o TestApp/out
+      - name: Measure every font in the running app
+        run: |
+          $app = Start-Process TestApp/out/TestApp.exe -PassThru
+          if (-not $app.WaitForExit(120000)) { $app.Kill(); throw "The app did not finish in 120 seconds" }
+          if (Test-Path TestApp/out/result.txt) { Get-Content TestApp/out/result.txt }
+          if ($app.ExitCode -ne 0) { throw "Exit code $($app.ExitCode)" }
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nuget
+          path: native/windows/artifacts/*.nupkg
+          retention-days: 7
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: sample-windows
+          path: native/windows/TestApp/out/windows.png
+          retention-days: 7

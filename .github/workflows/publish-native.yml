@@ -1,0 +1,118 @@
+name: Publish native packages
+
+# Manual only: Actions → "Publish native packages" → Run workflow (or dispatched from a cloud session). First compiles and
+# tests every native package (native.yml), then publishes liteds-fonts to Maven Central and LiteDS.Fonts to NuGet at the
+# website's version, skipping one that is already there. Swift needs no publish: apps read the vX.Y.Z tag.
+# A version on Maven Central can never be changed or removed, so run it dry first. A real publish works only from `main`.
+# - Maven Central: secrets of the `release` environment (MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD, GPG_PRIVATE_KEY,
+#   GPG_PASSPHRASE).
+# - NuGet: Trusted Publishing (OIDC), no secret: nuget.org lists this repo, this file and the `release` environment.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (build, test, sign and pack, but don't publish)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-native
+
+jobs:
+  check:
+    name: Only main publishes
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - if: ${{ !inputs.dry_run && github.ref != 'refs/heads/main' }}
+        run: |
+          echo "::error::Publish from main, after the deploy. This run is on ${{ github.ref_name }}."
+          exit 1
+
+  test:
+    needs: check
+    uses: ./.github/workflows/native.yml
+
+  maven:
+    name: Maven Central
+    needs: test
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: native/android
+    env:
+      ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+      ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+      ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.GPG_PRIVATE_KEY }}
+      ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.GPG_PASSPHRASE }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Check the secrets
+        run: |
+          missing=""
+          for name in mavenCentralUsername mavenCentralPassword signingInMemoryKey signingInMemoryKeyPassword; do
+            var="ORG_GRADLE_PROJECT_$name"
+            if [ -z "${!var}" ]; then missing="$missing $name"; fi
+          done
+          if [ -z "$missing" ]; then exit 0; fi
+          if [ "${{ inputs.dry_run }}" = "true" ]; then echo "::warning::Missing in the release environment:$missing"; exit 0; fi
+          echo "::error::Missing in the release environment:$missing"
+          exit 1
+      - name: Build and sign (dry run)
+        if: ${{ inputs.dry_run }}
+        run: |
+          ./gradlew publishToMavenLocal
+          find ~/.m2/repository/io/github/rahmanhp -type f
+      # Maven Central checks the signature against a public keyserver. Only the public half of the key is sent.
+      - name: Send the public key to the keyserver
+        if: ${{ !inputs.dry_run }}
+        run: |
+          export GNUPGHOME=$(mktemp -d)
+          printf '%s' "$ORG_GRADLE_PROJECT_signingInMemoryKey" | gpg --batch --quiet --import
+          key=$(gpg --batch --list-secret-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')
+          gpg --batch --keyserver hkps://keyserver.ubuntu.com --send-keys "$key"
+      - name: Publish
+        if: ${{ !inputs.dry_run }}
+        run: |
+          version=$(node -p "require('../../package.json').version")
+          for module in fonts; do
+            if curl -fsSo /dev/null "https://repo1.maven.org/maven2/io/github/rahmanhp/liteds-$module/$version/liteds-$module-$version.pom"; then
+              echo "::notice::liteds-$module $version is already on Maven Central, skipping."
+            else
+              ./gradlew ":$module:publishAndReleaseToMavenCentral"
+            fi
+          done
+
+  nuget:
+    name: NuGet
+    needs: test
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 10
+    permissions:
+      id-token: write # lets nuget.org verify this workflow (Trusted Publishing)
+    steps:
+      # The packages this run built and tested on Windows.
+      - uses: actions/download-artifact@v8
+        with:
+          name: nuget
+          path: artifacts
+      - run: ls -l artifacts
+      - name: Log in to NuGet
+        if: ${{ !inputs.dry_run }}
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: rahmanhp
+      - name: Publish
+        if: ${{ !inputs.dry_run }}
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "${{ steps.login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate

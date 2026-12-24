@@ -1,0 +1,63 @@
+{
+  "name": "@liteds/fonts-react-native",
+  "version": "0.0.0",
+  "description": "Lite Sans, Lite Mono and Lite Serif for React Native and Expo: a TTF file per weight, ready to load.",
+  "author": "Rahman Haryanto",
+  "license": "OFL-1.1",
+  "homepage": "https://litefonts.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rahmanhp/litefonts.git",
+    "directory": "packages/fonts-react-native"
+  },
+  "bugs": {
+    "url": "https://github.com/rahmanhp/litefonts/issues"
+  },
+  "keywords": [
+    "react-native",
+    "expo",
+    "expo-font",
+    "fonts",
+    "typeface",
+    "sans-serif",
+    "monospace",
+    "serif",
+    "ttf",
+    "liteds"
+  ],
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./sans": {
+      "types": "./sans.d.ts",
+      "default": "./sans.js"
+    },
+    "./mono": {
+      "types": "./mono.d.ts",
+      "default": "./mono.js"
+    },
+    "./serif": {
+      "types": "./serif.d.ts",
+      "default": "./serif.js"
+    },
+    "./fonts/*": "./fonts/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "fonts",
+    "LICENSE",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "react-native": ">=0.70"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

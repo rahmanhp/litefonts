@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+    <RootNamespace>LiteDS.Fonts</RootNamespace>
+    <AssemblyName>LiteDS.Fonts</AssemblyName>
+    <UseWinUI>true</UseWinUI>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <IsTrimmable>true</IsTrimmable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- No XAML files, so there is no resource index (.pri) to build. -->
+    <EnableCoreMrtTooling>false</EnableCoreMrtTooling>
+    <!-- Lets it compile on Linux too. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PackageId>LiteDS.Fonts</PackageId>
+    <Title>Lite Fonts for Windows</Title>
+    <Authors>Rahman HP</Authors>
+    <Copyright>Copyright (c) 2026 Rahman HP</Copyright>
+    <Description>Lite Sans, Lite Mono and Lite Serif for WinUI 3: three open variable font families that share one line box, with weights 200 to 800.</Description>
+    <PackageTags>fonts;typography;variable-fonts;sans-serif;monospace;serif;winui;winui3;windows;xaml;liteds</PackageTags>
+    <PackageProjectUrl>https://litefonts.vercel.app</PackageProjectUrl>
+    <PackageLicenseExpression>OFL-1.1</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
+    <RepositoryUrl>https://github.com/rahmanhp/litefonts</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="$(WindowsAppSdkVersion)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The .targets file copies the fonts into the app that installs the package. -->
+    <None Include="build/LiteDS.Fonts.targets" Pack="true" PackagePath="build;buildTransitive" />
+    <None Include="fonts/*" Pack="true" PackagePath="fonts" />
+    <None Include="README.md" Pack="true" PackagePath="/" />
+    <None Include="../../../public/icon-192.png" Pack="true" PackagePath="/icon.png" Visible="false" />
+  </ItemGroup>
+
+</Project>

@@ -5,9 +5,9 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Release tooling runs as plain CommonJS Node scripts, where require() is correct.
+  // Release tooling and the React Native package are plain CommonJS, where require() is correct.
   {
-    files: ["scripts/**/*.js", ".versionrc.js"],
+    files: ["scripts/**/*.js", ".versionrc.js", "packages/fonts-react-native/*.js"],
     rules: {
       "@typescript-eslint/no-require-imports": "off",
     },
@@ -25,6 +25,8 @@ const eslintConfig = defineConfig([
     // Generated npm package output (npm run package:build).
     "packages/*/dist/**",
     "packages/*/.build/**",
+    // Build output of the Swift, Android and Windows packages.
+    "native/**",
   ]),
 ]);
 

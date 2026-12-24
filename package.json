@@ -5,6 +5,7 @@
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "downloads": "tsx scripts/build-downloads.ts",
+    "native:build": "tsx scripts/build-native.ts",
     "dev": "next dev",
     "prebuild": "npm run downloads",
     "build": "next build",

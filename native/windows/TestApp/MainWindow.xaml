@@ -1,0 +1,11 @@
+<Window
+    x:Class="TestApp.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:fonts="using:LiteDS.Fonts">
+  <Grid Loaded="OnLoaded">
+    <TextBlock x:Name="FromResource" Text="Hamburgefonstiv" FontSize="100" FontFamily="{StaticResource LiteSans}" FontWeight="SemiBold" HorizontalAlignment="Left" />
+    <TextBlock x:Name="FromCode" Text="Hamburgefonstiv" FontSize="100" FontFamily="{x:Bind fonts:LiteFonts.Sans}" FontWeight="SemiBold" HorizontalAlignment="Left" />
+    <StackPanel x:Name="Sample" Background="White" Padding="24" HorizontalAlignment="Left" VerticalAlignment="Top" />
+  </Grid>
+</Window>

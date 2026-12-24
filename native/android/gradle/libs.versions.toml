@@ -1,0 +1,19 @@
+# Not the newest versions on purpose: an app needs at least the Compose and Kotlin versions a library is built with.
+[versions]
+agp = "8.13.2"
+kotlin = "2.2.21"
+compose = "1.9.5"
+maven-publish = "0.37.0"
+junit = "4.13.2"
+robolectric = "4.16"
+
+[libraries]
+compose-ui-text = { module = "androidx.compose.ui:ui-text", version.ref = "compose" }
+compose-runtime = { module = "androidx.compose.runtime:runtime", version.ref = "compose" }
+junit = { module = "junit:junit", version.ref = "junit" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+
+[plugins]
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "maven-publish" }
