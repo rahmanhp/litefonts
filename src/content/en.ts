@@ -143,13 +143,13 @@ export const en = {
     use: {
       eyebrow: "Use",
       title: "Install once, or just download.",
-      npm: { title: "npm", text: "WOFF2 files split by script, with the CSS ready to import.", link: "Read the CSS guide" },
-      react: { title: "Next.js and React", text: "Import the stylesheet in your layout. The fonts are served from your own site.", link: "Read the React guide" },
+      npm: { title: "npm", text: "WOFF2 files split by script, with the CSS ready to import.", link: "Read the web guide" },
+      react: { title: "Next.js and React", text: "Import the stylesheet in your layout. The fonts are served from your own site.", link: "See the Next.js steps" },
       desktop: { title: "Figma and desktop apps", text: "TTF and OTF files per weight, or variable fonts, to install on your computer.", link: "Read the desktop guide" },
       apps: {
         title: "iOS, Android, Windows and React Native",
         text: "A package for each platform with the fonts inside, so an app needs no font files of its own.",
-        platforms: { swift: "Swift", android: "Android", windows: "Windows", "react-native": "React Native" },
+        platforms: { swift: "iOS and macOS", android: "Android", windows: "Windows", "react-native": "React Native" },
       },
     },
     ecosystem: {
@@ -242,14 +242,14 @@ export const en = {
         { name: "WOFF2", text: "One small file per weight, for websites that host their own fonts. Not for installing." },
       ],
     },
-    npm: { eyebrow: "npm", title: "@liteds/fonts", text: "WOFF2 files split by script, with ready-made CSS. The browser loads only the scripts a page uses.", docs: "Read the CSS guide" },
+    npm: { eyebrow: "npm", title: "@liteds/fonts", text: "WOFF2 files split by script, with ready-made CSS. The browser loads only the scripts a page uses.", docs: "Read the web guide" },
     install: { eyebrow: "Desktop", title: "Install on your computer", text: "Open the ZIP, select the files in the TTF folder and pick Install. Restart Figma or your app to see them.", docs: "Read the desktop guide" },
     apps: {
       eyebrow: "Apps",
       title: "Packages for apps",
       text: "Each package holds all three families in every weight. The guides show how to add one and use it.",
       platforms: {
-        swift: { name: "LiteDSFonts", text: "Swift Package Manager, for iOS, macOS and other Apple systems", docs: "Swift guide" },
+        swift: { name: "LiteDSFonts", text: "Swift Package Manager, for iOS, macOS and other Apple systems", docs: "iOS and macOS guide" },
         android: { name: "io.github.rahmanhp:liteds-fonts", text: "Maven Central, for Jetpack Compose and Views", docs: "Android guide" },
         windows: { name: "LiteDS.Fonts", text: "NuGet, for WinUI 3", docs: "Windows guide" },
         "react-native": { name: "@liteds/fonts-react-native", text: "npm, for Expo and React Native", docs: "React Native guide" },

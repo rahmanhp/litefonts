@@ -80,7 +80,7 @@ export default function DownloadPage() {
         </Card>
         <Card eyebrow={t.npm.eyebrow} title={t.npm.title} text={t.npm.text} className="md:col-span-3">
           <Code code={`npm install ${SITE.package}`} language="bash" />
-          <ArrowLink href={hrefOf("css")} className="text-small">
+          <ArrowLink href={hrefOf("web")} className="text-small">
             {t.npm.docs}
           </ArrowLink>
         </Card>

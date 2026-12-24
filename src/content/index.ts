@@ -6,9 +6,7 @@ import type { MDXContent } from "mdx/types";
  */
 export const CONTENT: Record<string, () => Promise<{ default: MDXContent }>> = {
   "docs/overview": () => import("./docs/overview.mdx"),
-  "docs/css": () => import("./docs/css.mdx"),
-  "docs/react": () => import("./docs/react.mdx"),
-  "docs/tailwind": () => import("./docs/tailwind.mdx"),
+  "docs/web": () => import("./docs/web.mdx"),
   "docs/desktop": () => import("./docs/desktop.mdx"),
   "docs/swift": () => import("./docs/swift.mdx"),
   "docs/android": () => import("./docs/android.mdx"),

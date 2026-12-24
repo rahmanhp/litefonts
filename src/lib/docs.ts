@@ -22,7 +22,7 @@ export function headingId(text: string) {
 }
 
 /**
- * Server only, at build time: the `## ` headings of an MDX file (`docs/react`, `pages/license`), for "On this page"
+ * Server only, at build time: the `## ` headings of an MDX file (`docs/web`, `pages/license`), for "On this page"
  * and search. Markdown inside a heading (code, emphasis, links) is reduced to its text.
  */
 export function getHeadings(file: string): PageNavItem[] {

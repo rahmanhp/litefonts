@@ -76,3 +76,12 @@ test.describe("header", () => {
     await expect(page.getByRole("tooltip")).toContainText("Last updated");
   });
 });
+
+test("the web guides of 0.0.0 lead to their section on the Web page", async ({ page }) => {
+  for (const [from, to] of [["css", "/docs/web"], ["react", "/docs/web#nextjs-and-react"], ["tailwind", "/docs/web#tailwind-css"]] as const) {
+    await openPage(page, `/docs/${from}`);
+    await expect(page).toHaveURL(new RegExp(`${to}$`));
+    const id = to.split("#")[1];
+    if (id) await expect(page.locator(`#${id}`)).toBeInViewport();
+  }
+});

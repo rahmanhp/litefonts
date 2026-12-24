@@ -26,20 +26,13 @@ export const DOCS: NavGroup[] = [
     ],
   },
   {
-    label: "Web",
+    label: "Packages",
     pages: [
-      { slug: "css", label: "CSS", title: "Using CSS", description: "Import the stylesheets from npm, link them from the CDN, or host the files yourself.", ready: true },
-      { slug: "react", label: "Next.js and React", title: "Using Next.js and React", description: "Import the stylesheet once in your layout. No font component or loader is needed.", ready: true },
-      { slug: "tailwind", label: "Tailwind CSS", title: "Using Tailwind CSS", description: "Point Tailwind’s font tokens at Lite Fonts, on their own or together with the Lite Design System.", ready: true },
-    ],
-  },
-  {
-    label: "Apps",
-    pages: [
-      { slug: "swift", label: "Swift", title: "Using Swift", description: "Add Lite Fonts to an iPhone, iPad or Mac app with Swift Package Manager, for SwiftUI, UIKit and AppKit.", ready: true },
+      { slug: "web", label: "Web", title: "Using the web package", description: "Add Lite Fonts to a website with CSS, Next.js, React or Tailwind CSS, from npm or the CDN.", ready: true },
+      { slug: "swift", label: "iOS, iPadOS, and macOS", title: "Using iOS, iPadOS, and macOS", description: "Add Lite Fonts to an iPhone, iPad or Mac app with Swift Package Manager, for SwiftUI, UIKit and AppKit.", ready: true },
       { slug: "android", label: "Android", title: "Using Android", description: "Add Lite Fonts to a Jetpack Compose app from Maven Central, or use them in Views.", ready: true },
       { slug: "windows", label: "Windows", title: "Using Windows", description: "Add Lite Fonts to a WinUI 3 app from NuGet, in XAML and C#.", ready: true },
-      { slug: "react-native", label: "React Native", title: "Using React Native", description: "Load Lite Fonts in an Expo app, or link the files in an app without Expo.", ready: true },
+      { slug: "react-native", label: "React Native and Expo", title: "Using React Native and Expo", description: "Load Lite Fonts in an Expo app, or link the files in an app without Expo.", ready: true },
     ],
   },
   {

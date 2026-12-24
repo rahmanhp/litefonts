@@ -128,10 +128,10 @@ export function Use() {
   return (
     <HomeSection id="use" eyebrow={t.use.eyebrow} title={t.use.title}>
       <div className="grid gap-4 lg:grid-cols-3">
-        <UseCard icon={<SparkleStrokeIcon />} title={t.use.npm.title} text={t.use.npm.text} link={t.use.npm.link} href={hrefOf("css")}>
+        <UseCard icon={<SparkleStrokeIcon />} title={t.use.npm.title} text={t.use.npm.text} link={t.use.npm.link} href={hrefOf("web")}>
           <Code code={`npm install ${SITE.package}`} language="bash" className="mt-2" />
         </UseCard>
-        <UseCard icon={<CodeStrokeIcon />} title={t.use.react.title} text={t.use.react.text} link={t.use.react.link} href={hrefOf("react")}>
+        <UseCard icon={<CodeStrokeIcon />} title={t.use.react.title} text={t.use.react.text} link={t.use.react.link} href={`${hrefOf("web")}#nextjs-and-react`}>
           <Code code={`import "${SITE.package}/sans.css";`} language="tsx" className="mt-2" />
         </UseCard>
         <UseCard icon={<DownloadStrokeIcon />} title={t.use.desktop.title} text={t.use.desktop.text} link={t.use.desktop.link} href={hrefOf("desktop")} />

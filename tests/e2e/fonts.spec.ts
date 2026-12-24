@@ -43,7 +43,7 @@ test("an English page loads only Latin font files", async ({ page }) => {
   page.on("request", (request) => {
     if (request.url().includes(".woff2")) files.push(request.url().split("/").pop()!);
   });
-  await openPage(page, "/docs/react");
+  await openPage(page, "/docs/web");
   expect(files.length).toBeGreaterThan(0);
   expect(files.filter((file) => !/^lite-(sans|mono)-(latin|symbols)\./.test(file))).toEqual([]);
 });

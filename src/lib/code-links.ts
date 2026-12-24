@@ -5,7 +5,7 @@ import { hrefOf } from "@/lib/nav";
  * alone (`@liteds/fonts`) to get the link. Pages that are not ready are never linked (`hrefOf`).
  */
 const CODE_LINKS: Record<string, string> = {
-  "@liteds/fonts": "css",
+  "@liteds/fonts": "web",
   "@liteds/fonts-react-native": "react-native",
   LiteDSFonts: "swift",
   "io.github.rahmanhp:liteds-fonts": "android",

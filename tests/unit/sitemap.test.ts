@@ -19,7 +19,7 @@ describe("sitemap lastModified", () => {
   it("lists Home, the font pages and every ready doc and page", () => {
     const urls = sitemap().map((entry) => entry.url);
     expect(urls).toContain(SITE.url);
-    for (const path of ["/sans", "/mono", "/serif", "/docs", "/docs/css", "/download", "/license", "/terms", "/privacy", "/changelog"]) {
+    for (const path of ["/sans", "/mono", "/serif", "/docs", "/docs/web", "/download", "/license", "/terms", "/privacy", "/changelog"]) {
       expect(urls).toContain(`${SITE.url}${path}`);
     }
     expect(new Set(urls).size).toBe(urls.length);

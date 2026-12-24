@@ -1,0 +1,115 @@
+## Install
+
+```bash
+npm install @liteds/fonts
+```
+
+Each family has its own stylesheet, so you load only what you use: `sans.css`, `mono.css` and `serif.css`. To load all three at once, import `index.css`.
+
+## CSS
+
+Import the families, then name them in your CSS:
+
+```css
+@import "@liteds/fonts/sans.css";
+@import "@liteds/fonts/mono.css";
+@import "@liteds/fonts/serif.css";
+
+:root {
+  --font-sans: "Lite Sans", system-ui, sans-serif;
+  --font-mono: "Lite Mono", ui-monospace, monospace;
+  --font-serif: "Lite Serif", Georgia, serif;
+}
+
+body {
+  font-family: var(--font-sans);
+}
+```
+
+## Next.js and React
+
+In Next.js, import the stylesheets once, in your root layout:
+
+```tsx
+import "@liteds/fonts/sans.css";
+import "@liteds/fonts/mono.css";
+import "./globals.css";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+Then name the fonts in `globals.css`:
+
+```css
+body {
+  font-family: "Lite Sans", system-ui, sans-serif;
+}
+```
+
+Next.js copies the font files into your build and serves them from your own domain.
+
+In Vite and other React apps, import the stylesheet in your entry file:
+
+```tsx
+import "@liteds/fonts/sans.css";
+import "./index.css";
+import { createRoot } from "react-dom/client";
+import { App } from "./app";
+
+createRoot(document.getElementById("root")!).render(<App />);
+```
+
+## Tailwind CSS
+
+In Tailwind CSS v4, import the fonts and point the font tokens at them:
+
+```css
+@import "tailwindcss";
+@import "@liteds/fonts/index.css";
+
+@theme {
+  --font-sans: "Lite Sans", system-ui, sans-serif;
+  --font-mono: "Lite Mono", ui-monospace, monospace;
+  --font-serif: "Lite Serif", Georgia, serif;
+}
+```
+
+`font-sans`, `font-mono` and `font-serif` now use Lite Fonts, and `font-sans` is the default for the whole page.
+
+With the Lite Design System, add `@import "@liteds/css";` after the fonts and keep the same `@theme` block below it. This website is set up this way.
+
+## CDN
+
+For a prototype or a plain HTML page, link the stylesheet from jsDelivr:
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@liteds/fonts/sans.css" />
+```
+
+## What the browser loads
+
+The files are split by script: Latin, extended Latin, Vietnamese, Greek, Cyrillic and symbols. The browser reads the text on the page and downloads only the files it needs, so an English page loads one file per style.
+
+| Family | Latin | Latin, italic |
+| --- | --- | --- |
+| Lite Sans | 32 KB | 34 KB |
+| Lite Mono | 42 KB | 45 KB |
+| Lite Serif | 158 KB | 159 KB |
+
+Lite Serif is larger because it also has an [optical size](/docs/weights#optical-size).
+
+## Load a file early
+
+To show headlines in the right font sooner, preload the Latin file from the folder where you host the fonts:
+
+```html
+<link rel="preload" href="/fonts/lite-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+```
+
+The files are in `node_modules/@liteds/fonts/files`.

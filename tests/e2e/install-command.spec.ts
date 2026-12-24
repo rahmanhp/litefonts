@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("install commands switch package manager and keep the pick on other pages", async ({ page }) => {
-  await page.goto("/docs/css");
+  await page.goto("/docs/web");
   const main = page.getByRole("main");
   const tabs = main.getByRole("tablist", { name: "Package manager" }).first();
   await expect(tabs.getByRole("tab", { name: "npm", exact: true })).toHaveAttribute("aria-selected", "true");
