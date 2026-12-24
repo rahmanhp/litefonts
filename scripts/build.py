@@ -22,6 +22,7 @@ from fontTools.varLib.hvar import add_HVAR
 from fontTools.varLib.iup import iup_delta
 
 import edits
+import italic
 import shapes
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,6 +39,7 @@ URL = "https://github.com/rahmanhp/litefonts"
 # `em` is the size of the upstream em in the new font: it lines up the x-heights of the families.
 FONTS = [
     dict(src="Manrope.ttf", out="LiteSans[wght]", family="Lite Sans", style="Regular", base="Manrope", em=2000),
+    dict(src="Manrope.ttf", out="LiteSans-Italic[wght]", family="Lite Sans", style="Italic", base="Manrope", em=2000),
     dict(src="JetBrainsMono.ttf", out="LiteMono[wght]", family="Lite Mono", style="Regular", base="JetBrains Mono", em=1018),
     dict(src="JetBrainsMono-Italic.ttf", out="LiteMono-Italic[wght]", family="Lite Mono", style="Italic", base="JetBrains Mono", em=1018),
     dict(src="Literata.ttf", out="LiteSerif[opsz,wght]", family="Lite Serif", style="Regular", base="Literata", em=962),
@@ -54,6 +56,9 @@ SYMBOLS = {
     "check": [0x2713],
     "cross": [0x2715],
 }
+# Pictures don't lean: arrows, keys, the check and the cross.
+UPRIGHT = {*range(0x2190, 0x2200), 0x2303, 0x2318, 0x2325, 0x232B, 0x23CE, 0x25CA, 0x2713, 0x2715}
+RINGS = {0xA9, 0xAE, 0x2022}  # © ® •: the letter leans, the circle around it doesn't
 DIAGONALS = {0x2197: 45, 0x2196: 135, 0x2199: 225, 0x2198: 315}
 
 
@@ -639,6 +644,63 @@ def redraw_sans_frequent(font):
         redraw(font, name, straight)
 
 
+def slant_sans(font):
+    """Lite Sans Italic: every letter of Lite Sans, slanted by italic.py."""
+    cmap, glyf = font.getBestCmap(), font["glyf"]
+    order = font.getGlyphOrder()
+    drawn = set(simple(font))
+    upright = {cmap[cp] for cp in UPRIGHT if cp in cmap}
+    upright |= {f"{n}.case" for n in upright} | {"hyphen_greater.liga", "less_hyphen.liga", "space_less_three_space.liga", "prnleft_grtr_prnright.liga"}
+    rings = {cmap[cp] for cp in RINGS} | {f"{cmap[cp]}.case" for cp in RINGS} | {"parenleft_c_parenright.liga"}
+    widths = {}
+    for _, location in font.ends:
+        stem = box(font, "I", location)
+        widths[tuple(location.items())] = stem[2] - stem[0], _bar(font, location)
+
+    for name in order:
+        if name in upright or name not in drawn:
+            continue
+        first = contours_at(Outline.read(font, name), None)[0]
+        dots = [italic.is_dot(c, first) for c in first]
+        if name in rings:
+            size = max(edits.span(c)[2] - edits.span(c)[0] for c in first)
+            dots = [edits.span(c)[2] - edits.span(c)[0] > 0.75 * size for c in first]
+
+        shared = italic.shared_corners(first)
+
+        def lean(contours, advance, axes, location, dots=dots, shared=shared):
+            thickness = widths[tuple(location.items())]
+            new = [italic.moved_dot(c) if dot else italic.slant(c, *thickness) for c, dot in zip(contours, dots)]
+            for (i, j), (k, l) in shared:
+                new[i][j] = new[k][l]
+            return new, advance
+
+        redraw(font, name, lean)
+
+    for name in order:
+        glyph = glyf[name]
+        if not glyph.isComposite():
+            continue
+        parts = {c.glyphName for c in glyph.components}
+        if parts & upright:
+            assert parts <= upright, name
+            continue
+        for part in glyph.components:  # an accent that sits higher also sits further to the right
+            part.x = round(part.x + part.y * italic.SLOPE)
+        for var in font["gvar"].variations[name]:
+            var.coordinates = [c and (round(c[0] + c[1] * italic.SLOPE), c[1]) for c in var.coordinates]
+    for name in order:
+        if glyf[name].isComposite():
+            glyf[name].recalcBounds(glyf)
+            font["hmtx"][name] = (font["hmtx"][name][0], glyf[name].xMin)
+
+    font["post"].italicAngle = -italic.ANGLE
+    font["hhea"].caretSlopeRise, font["hhea"].caretSlopeRun = 1000, round(1000 * italic.SLOPE)
+    font["hhea"].caretOffset = round(-italic.MIDDLE * italic.SLOPE)
+    font["OS/2"].fsSelection = font["OS/2"].fsSelection & ~(1 << 6) | 1
+    font["head"].macStyle |= 2
+
+
 def redraw_mono(font):
     angle = math.tan(math.radians(-font["post"].italicAngle))
     sizes = {tuple(l.items()): box(font, "period", l) for _, l in font.ends}
@@ -844,6 +906,40 @@ def rename(font, spec):
     font["head"].fontRevision = float(VERSION)
 
 
+def name_italic(font, spec):
+    """Lite Sans: Manrope knows no italic, so both styles get the axis that tells apps how they belong together."""
+    stat, names = font["STAT"].table, font["name"]
+    if spec["family"] != "Lite Sans":
+        return
+    italic_ = spec["style"] == "Italic"
+
+    def label(text):
+        return names.addMultilingualName({"en": text}, ttFont=font, mac=False, minNameID=255)
+
+    axis = ot.AxisRecord()
+    axis.AxisTag, axis.AxisNameID, axis.AxisOrdering = "ital", label("Italic"), 1
+    stat.DesignAxisRecord.Axis.append(axis)
+    stat.DesignAxisCount = len(stat.DesignAxisRecord.Axis)
+    value = ot.AxisValue()
+    value.AxisIndex = 1
+    if italic_:
+        value.Format, value.Flags, value.Value, value.ValueNameID = 1, 0, 1.0, label("Italic")
+    else:
+        value.Format, value.Flags, value.Value, value.LinkedValue, value.ValueNameID = 3, 2, 0.0, 1.0, label("Roman")
+    stat.AxisValueArray.AxisValue.append(value)
+    stat.AxisValueCount = len(stat.AxisValueArray.AxisValue)
+    if not italic_:
+        return
+    for value in stat.AxisValueArray.AxisValue:
+        if value.ValueNameID == 2:  # this ID now says Italic
+            value.ValueNameID = label("Regular")
+    for instance in font["fvar"].instances:
+        style = names.getDebugName(instance.subfamilyNameID)
+        regular = instance.coordinates["wght"] == 400
+        instance.subfamilyNameID = 2 if regular else label(f"{style} Italic")
+        instance.postscriptNameID = 6 if regular else label(f"LiteSansItalic-{style}")
+
+
 def add_semibold(font, spec):
     """JetBrains Mono names no 600 between Medium and Bold; every Lite family lists the same seven weights."""
     fvar, stat, names = font["fvar"], font["STAT"].table, font["name"]
@@ -903,6 +999,8 @@ def build(spec):
     font.ends = every_end(font)
     if spec["family"] == "Lite Sans":
         redraw_sans(font)
+        if spec["style"] == "Italic":
+            slant_sans(font)
     elif mono:
         redraw_mono(font)
     else:
@@ -915,6 +1013,7 @@ def build(spec):
     add_HVAR(font)
     set_line_box(font)
     rename(font, spec)
+    name_italic(font, spec)
     add_semibold(font, spec)
 
     OUT.mkdir(exist_ok=True)

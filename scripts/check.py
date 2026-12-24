@@ -1,8 +1,10 @@
 """Checks the built fonts against the fonts they come from. Run after build.py."""
 
+import math
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
+import italic
 import ots
 import uharfbuzz as hb
 from fontTools.pens.areaPen import AreaPen
@@ -10,7 +12,8 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
 
-from build import ASCENT, DESCENT, DIAGONALS, FONTS, OUT, SYMBOLS, UPM, UPSTREAM, WEIGHTS, variants
+import edits
+from build import ASCENT, DESCENT, DIAGONALS, FONTS, OUT, SYMBOLS, UPM, UPSTREAM, WEIGHTS, Outline, contours_at, simple, variants
 from static import STATIC, STYLES, file_name, style_name
 
 
@@ -28,6 +31,39 @@ def outline(font, name, location):
     pen = RecordingPen()
     font.getGlyphSet(location=location)[name].draw(pen)
     return [point for _, points in pen.value for point in points]
+
+
+def bends(contour):
+    """How much the outline turns at every point, in degrees; None next to a side that is too short to tell."""
+    out = []
+    for i, (x, y, _) in enumerate(contour):
+        (x0, y0, _), (x1, y1, _) = contour[i - 1], contour[(i + 1) % len(contour)]
+        a, b = (x - x0, y - y0), (x1 - x, y1 - y)
+        short = min(math.hypot(*a), math.hypot(*b)) < 20
+        out.append(None if short else math.degrees(math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1])))
+    return out
+
+
+def check_slant(font):
+    """Every curve of the italic is as smooth as in the upright, and no point strays from its slanted place."""
+    upright, errors = TTFont(OUT / "LiteSans[wght].ttf"), []
+    for name in simple(font):
+        ends = [None] + [dict(v.axes) for v in upright["gvar"].variations[name]]
+        for axes in ends:
+            old, new = (contours_at(Outline.read(f, name), axes)[0] for f in (upright, font))
+            if [p[:2] for c in old for p in c] == [p[:2] for c in new for p in c]:
+                continue  # an arrow or another picture
+            for a, b in zip(old, new):
+                a = [(*italic.slanted(x, y), on) for x, y, on in a]
+                if edits.span(b)[2] - edits.span(b)[0] == edits.span(b)[3] - edits.span(b)[1]:
+                    continue  # a circle
+                far = max(math.dist(p[:2], q[:2]) for p, q in zip(a, b))
+                if far > 32 and name not in ("copyright", "copyright.case", "registered", "bullet", "parenleft_c_parenright.liga"):
+                    errors.append(f"{name} has a point {far:.0f} units off at {axes}")
+                for p, q, point in zip(bends(a), bends(b), b):
+                    if p is not None and q is not None and abs(p) < 6 and abs(q) > 14:  # less does not show, even at 200 px
+                        errors.append(f"{name} has a kink of {q:.0f} degrees at {point[:2]} at {axes}")
+    return errors
 
 
 def check(spec):
@@ -94,7 +130,9 @@ def check(spec):
     feature = "ss01" if spec["family"] == "Lite Mono" else "zero"
     expect(shape(path, "0")[0] != shape(path, "0", {feature: True})[0], f"{feature} does not change the zero")
     if spec["family"] == "Lite Sans":
-        for name in ("S", "s"):  # only the two cuts at the ends move, never the spine
+        if spec["style"] == "Italic":
+            errors += check_slant(font)
+        for name in ("S", "s") if spec["style"] != "Italic" else ():  # only the two cuts at the ends move, never the spine
             ours, theirs = (outline(f, name, {"wght": 400}) for f in (font, base))
             moved = [p for p, q in zip(ours, theirs) if max(abs(p[0] - q[0] * scale), abs(p[1] - q[1] * scale)) > 3]
             expect(len(ours) == len(theirs) and len(moved) <= 4, f"the middle of the {name} is not that of the base font")
