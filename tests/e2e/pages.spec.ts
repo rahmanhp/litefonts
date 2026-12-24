@@ -35,6 +35,15 @@ test.describe("downloads", () => {
       expect(response.headers()["content-type"]).toContain("zip");
     }
   });
+
+  test("Home offers the download page and the ZIP of each family", async ({ page }) => {
+    await openPage(page, "/");
+    const main = page.getByRole("main");
+    await expect(main.getByRole("link", { name: "Download fonts" })).toHaveAttribute("href", "/download");
+    for (const family of ["Sans", "Mono", "Serif"]) {
+      await expect(main.getByRole("link", { name: `Download Lite ${family}`, exact: true })).toHaveAttribute("href", `/downloads/lite-${family.toLowerCase()}.zip`);
+    }
+  });
 });
 
 test.describe("SEO files", () => {

@@ -1,4 +1,4 @@
-import { ArrowRightStrokeIcon } from "@liteds/icons-react";
+import { ArrowRightStrokeIcon, DownloadSimpleStrokeIcon } from "@liteds/icons-react";
 import { Button } from "@liteds/react/button";
 import NextLink from "next/link";
 import { en as copy } from "@/content/en";
@@ -10,7 +10,7 @@ import { GUTTER } from "./section";
 
 const t = copy.home;
 
-/** The headline, two actions, then the same word in each family on a `primary` band (each opens its page). */
+/** The headline, two actions, then the name of each family in its own letters on a `primary` band (each opens its page). */
 export function Hero() {
   const stats = [
     { value: FAMILY_SLUGS.length, label: t.stats.families },
@@ -44,13 +44,13 @@ export function Hero() {
         <p className="text-body-lg text-pretty text-fg-muted">{t.lead}</p>
         <div className="flex flex-wrap gap-3">
           <Button asChild size="lg">
-            <NextLink href="/docs">
-              {t.install}
-              <ArrowRightStrokeIcon aria-hidden="true" />
+            <NextLink href="/download">
+              <DownloadSimpleStrokeIcon aria-hidden="true" />
+              {t.download}
             </NextLink>
           </Button>
           <Button asChild size="lg" variant="secondary">
-            <NextLink href="/download">{t.download}</NextLink>
+            <NextLink href="/docs">{t.install}</NextLink>
           </Button>
         </div>
       </div>
@@ -59,8 +59,8 @@ export function Hero() {
         {FAMILY_SLUGS.map((slug) => (
           <li key={slug} className="min-w-0">
             <NextLink href={`/${slug}`} className="flex h-full flex-col gap-2 px-6 py-6 transition-colors hover:bg-primary-hover focus-visible:-outline-offset-4 focus-visible:outline-primary-fg md:px-8 md:py-10">
-              <span aria-hidden="true" className={cn("text-[5.5rem] leading-none font-medium tracking-tight lg:text-[9rem]", FAMILIES[slug].className)}>
-                Rag
+              <span aria-hidden="true" className={cn("text-[5.5rem] leading-none font-medium tracking-tight md:text-[4rem] lg:text-[5.5rem] xl:text-[7.5rem]", FAMILIES[slug].className)}>
+                {copy.site.nav[slug]}
               </span>
               <span className="mt-4 text-h5">{FAMILIES[slug].name}</span>
               <span className="text-small">{copy.families[slug].use}</span>

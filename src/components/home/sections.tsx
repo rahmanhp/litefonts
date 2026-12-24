@@ -1,4 +1,4 @@
-import { CodeStrokeIcon, CubeStrokeIcon, DownloadStrokeIcon, GridFourStrokeIcon, SparkleStrokeIcon, StarStrokeIcon, TextAaStrokeIcon } from "@liteds/icons-react";
+import { CodeStrokeIcon, CubeStrokeIcon, DownloadSimpleStrokeIcon, DownloadStrokeIcon, GridFourStrokeIcon, SparkleStrokeIcon, StarStrokeIcon, TextAaStrokeIcon } from "@liteds/icons-react";
 import { Badge } from "@liteds/react/badge";
 import NextLink from "next/link";
 import type { ReactNode } from "react";
@@ -7,6 +7,7 @@ import { TypeTester } from "@/components/fonts/type-tester";
 import { en as copy } from "@/content/en";
 import { cn } from "@/lib/cn";
 import { FAMILIES, FAMILY_SLUGS, WEIGHTS } from "@/lib/fonts";
+import { zipHref } from "@/lib/downloads";
 import { hrefOf } from "@/lib/nav";
 import { SITE } from "@/lib/site";
 import { ArrowLink, GUTTER, HomeSection, IconTile } from "./section";
@@ -22,7 +23,7 @@ export function Try() {
   );
 }
 
-/** One row per family: its sample at every weight, with its use and a link to its page. */
+/** One row per family: its sample at every weight, with its use, a link to its page and its ZIP. */
 export function Families() {
   return (
     <HomeSection id="families" eyebrow={t.families.eyebrow} title={t.families.title} lead={t.families.lead}>
@@ -35,9 +36,14 @@ export function Families() {
               <div className="flex flex-col gap-2">
                 <h3 className="text-h3 text-fg">{name}</h3>
                 <p className="text-body text-fg-muted">{text.description}</p>
-                <ArrowLink href={`/${slug}`} className="mt-auto pt-2">
-                  {t.families.open(name)}
-                </ArrowLink>
+                <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 pt-2">
+                  <ArrowLink href={`/${slug}`}>{t.families.open(name)}</ArrowLink>
+                  <a href={zipHref(slug)} download className="inline-flex items-center gap-1.5 rounded-sm text-body font-medium text-link hover:underline">
+                    <DownloadSimpleStrokeIcon aria-hidden="true" className="size-4" />
+                    {t.families.download}
+                    <span className="sr-only"> {name}</span>
+                  </a>
+                </div>
               </div>
               <div className={cn("min-w-0 text-fg", className)}>
                 <p className="text-display-mobile text-balance wrap-anywhere md:text-display-section-tablet lg:text-display-section">

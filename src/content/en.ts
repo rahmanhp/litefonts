@@ -105,7 +105,7 @@ export const en = {
     title: ["Three fonts.", "One rhythm."],
     lead: "Lite Sans, Lite Mono and Lite Serif share one line box and nearly the same x-height, so interface text, code and reading text sit on one line without nudging.",
     install: "Get started",
-    download: "Download",
+    download: "Download fonts",
     stats: { families: "Families", styles: "Styles", weights: "Weights", characters: "Characters, up to" },
     tester: {
       eyebrow: "Try it",
@@ -117,6 +117,7 @@ export const en = {
       title: "One for each job.",
       lead: "Seven weights in every family, from ExtraLight to ExtraBold. Mono and Serif also have italics.",
       open: (name: string) => `See ${name}`,
+      download: "Download",
     },
     together: {
       eyebrow: "Together",
