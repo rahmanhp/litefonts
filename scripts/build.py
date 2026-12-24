@@ -29,7 +29,8 @@ ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM = ROOT / "sources" / "upstream"
 OUT = ROOT / "fonts"
 
-VERSION = "0.000"
+# x.y.z as x.0yz: 0.0.1 is 0.001. Raise it with every release: Windows keeps an old file when both have the same number.
+VERSION = "0.001"
 UPM = 2000
 ASCENT, DESCENT = 2132, -600  # Manrope's line box, shared by the three families
 WEIGHTS = (200, 400, 800)  # lightest, default, heaviest; the same in every family

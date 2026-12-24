@@ -13,6 +13,7 @@ Lite Sans gets its italic.
 - An `italic` parameter on `liteSans` in Swift.
 - The package guides are in one group, by platform. CSS, Next.js and React, and Tailwind CSS share the Web page; old
   links still work.
+- The font files carry their own version number, so computers can tell a new file from an old one.
 - On Windows, Lite Sans is now `LiteSans.ttc`. Update the path if you wrote `LiteSans.ttf` in your `App.xaml`.
 - Text in Lite Sans that a browser or app slanted by itself now uses the real italic after the update.
 
