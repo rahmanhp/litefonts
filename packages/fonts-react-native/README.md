@@ -17,7 +17,7 @@ const [loaded] = useFonts(liteSans);
 ```
 
 Without Expo, link the TTF files in `fonts/`. Full guide:
-[litefonts.vercel.app/docs/react-native](https://litefonts.vercel.app/docs/react-native).
+[litefonts.vercel.app/setup/react-native](https://litefonts.vercel.app/setup/react-native).
 
 ## License
 

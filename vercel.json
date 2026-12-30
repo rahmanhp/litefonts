@@ -5,5 +5,60 @@
       "dependabot/**": false
     }
   },
-  "ignoreCommand": "sh scripts/ignore-build.sh"
+  "ignoreCommand": "case \"$VERCEL_ENV:$VERCEL_GIT_COMMIT_REF:$VERCEL_GIT_COMMIT_MESSAGE\" in production:*|preview:staging:*|*\"[preview]\"*) exit 1;; esac",
+  "redirects": [
+    {
+      "source": "/setup",
+      "destination": "/setup/:platform",
+      "permanent": false,
+      "has": [
+        {
+          "type": "cookie",
+          "key": "liteds-platform",
+          "value": "(?<platform>web|apple|android|windows|react-native)"
+        }
+      ]
+    },
+    {
+      "source": "/setup",
+      "destination": "/setup/web",
+      "permanent": false
+    },
+    {
+      "source": "/setup/:name(ios|ipados|macos|swift)",
+      "destination": "/setup/apple",
+      "permanent": true
+    },
+    {
+      "source": "/docs/react",
+      "destination": "/setup/web#nextjs-and-react",
+      "permanent": true
+    },
+    {
+      "source": "/docs/tailwind",
+      "destination": "/setup/web#tailwind-css",
+      "permanent": true
+    },
+    {
+      "source": "/docs/:name(css|web)",
+      "destination": "/setup/web",
+      "permanent": true
+    },
+    {
+      "source": "/docs/swift",
+      "destination": "/setup/apple",
+      "permanent": true
+    },
+    {
+      "source": "/docs/:platform(android|windows|react-native)",
+      "destination": "/setup/:platform",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/google15f00b94d0e2a82c.html",
+      "destination": "/google15f00b94d0e2a82c"
+    }
+  ]
 }

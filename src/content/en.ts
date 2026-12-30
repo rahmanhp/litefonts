@@ -65,6 +65,35 @@ export const en = {
     anchor: "Link to section",
     pager: { label: "Pages", prev: "Previous", next: "Next" },
     nav: "Docs",
+    setup: "Setup",
+    /** The picker in the sidebar, and the tabs under the title of a setup or font page. */
+    platform: "Platform",
+    platforms: "Platforms",
+    /** The preview of a font page. */
+    frame: {
+      views: "View",
+      preview: "Preview",
+      code: "Code",
+      devices: "Device",
+      theme: { light: "Light", dark: "Dark", toLight: "Show this preview in Light", toDark: "Show this preview in Dark" },
+      legend: "Parts of the preview",
+    },
+    /** The buttons under the title of a font page and in its Prompt section. */
+    actions: {
+      label: "Page actions",
+      prompt: "Copy prompt",
+      code: "Copy code",
+      page: "Copy page",
+      copied: "Copied",
+      failed: "Could not copy. Try again.",
+      openIn: "Open in",
+      openWith: (app: string) => `Open the prompt in ${app}`,
+      openedWith: (app: string) => `The prompt is copied too, in case ${app} opens empty.`,
+      apps: { claude: "Claude", chatgpt: "ChatGPT", cursor: "Cursor", v0: "v0" },
+      share: "Share",
+      link: "Copy link",
+      networks: { x: "X", linkedin: "LinkedIn", reddit: "Reddit", whatsapp: "WhatsApp", telegram: "Telegram", facebook: "Facebook" },
+    },
     code: {
       copy: "Copy code",
       copied: "Copied",
@@ -149,7 +178,7 @@ export const en = {
       apps: {
         title: "iOS, Android, Windows and React Native",
         text: "A package for each platform with the fonts inside, so an app needs no font files of its own.",
-        platforms: { swift: "iOS and macOS", android: "Android", windows: "Windows", "react-native": "React Native" },
+        platforms: { apple: "iOS, iPadOS and macOS", android: "Android", windows: "Windows", "react-native": "React Native" },
       },
     },
     ecosystem: {
@@ -173,9 +202,17 @@ export const en = {
     features: "Letter options",
   },
   family: {
-    stats: { styles: "Styles", characters: "Characters", weights: "Weights", file: "Latin file" },
     download: (name: string) => `Download ${name}`,
-    install: "How to install",
+    /** The line under the lead: "7 weights, 14 styles, 1,310 characters". */
+    facts: (weights: number, styles: number, characters: number) => `${weights} weights, ${styles} styles, ${n(characters)} characters.`,
+    preview: (name: string) => `${name} at work`,
+    previewHint: "Hover a text to see its weight and size.",
+    previewNote: "This preview runs in your browser. In an app the platform draws the same letters, so spacing can differ a little.",
+    installTitle: "Install",
+    installText: { package: "Add the package.", use: "Then use the font." },
+    guide: "Read the full setup guide",
+    use: { title: "When to use", pick: "Use it for", other: "Pick another font for", instead: "Use" },
+    prompt: { title: "Prompt", text: (name: string) => `Paste it into your AI agent. It installs ${name} and sets it where it belongs.` },
     tryTitle: "Try it",
     weightsTitle: "Weights",
     weightsLead: "Seven weights, upright and italic. The font is variable, so every value in between works too.",
@@ -249,7 +286,7 @@ export const en = {
       title: "Packages for apps",
       text: "Each package holds all three families in every weight. The guides show how to add one and use it.",
       platforms: {
-        swift: { name: "LiteDSFonts", text: "Swift Package Manager, for iOS, macOS and other Apple systems", docs: "iOS and macOS guide" },
+        apple: { name: "LiteDSFonts", text: "Swift Package Manager, for iOS, macOS and other Apple systems", docs: "iOS and macOS guide" },
         android: { name: "io.github.rahmanhp:liteds-fonts", text: "Maven Central, for Jetpack Compose and Views", docs: "Android guide" },
         windows: { name: "LiteDS.Fonts", text: "NuGet, for WinUI 3", docs: "Windows guide" },
         "react-native": { name: "@liteds/fonts-react-native", text: "npm, for Expo and React Native", docs: "React Native guide" },

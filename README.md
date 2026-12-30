@@ -47,11 +47,17 @@ body {
 
 Packages for apps: `LiteDSFonts` (Swift Package Manager, this repository), `io.github.rahmanhp:liteds-fonts` (Maven
 Central), `LiteDS.Fonts` (NuGet) and `@liteds/fonts-react-native` (npm). The guides are at
-https://litefonts.vercel.app/docs.
+https://litefonts.vercel.app/setup.
 
 ## Develop
 
 The website (Next.js) and the font build (Python) live in this repository: see [DEVELOPMENT.md](DEVELOPMENT.md).
+
+## Feedback
+
+[Open an issue](https://github.com/rahmanhp/litefonts/issues/new/choose) to report a bug or make a suggestion. Questions and
+ideas go to [Discussions](https://github.com/rahmanhp/litefonts/discussions). See also [CONTRIBUTING.md](./CONTRIBUTING.md);
+security problems go through [SECURITY.md](./SECURITY.md).
 
 ## License
 

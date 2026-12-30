@@ -14,7 +14,7 @@ dotnet add package LiteDS.Fonts
 <TextBlock Text="Hello" FontFamily="{StaticResource LiteSans}" FontWeight="SemiBold" />
 ```
 
-Full guide: [litefonts.vercel.app/docs/windows](https://litefonts.vercel.app/docs/windows).
+Full guide: [litefonts.vercel.app/setup/windows](https://litefonts.vercel.app/setup/windows).
 
 ## License
 

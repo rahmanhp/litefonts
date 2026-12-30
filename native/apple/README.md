@@ -15,7 +15,7 @@ Text("let x = 1").font(.liteMono(size: 15))
 label.font = .liteSerif(size: 17, italic: true) // UIKit and AppKit
 ```
 
-Full guide: [litefonts.vercel.app/docs/swift](https://litefonts.vercel.app/docs/swift).
+Full guide: [litefonts.vercel.app/setup/apple](https://litefonts.vercel.app/setup/apple).
 
 ## License
 

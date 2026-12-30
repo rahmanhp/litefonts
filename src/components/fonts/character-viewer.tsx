@@ -108,8 +108,8 @@ export function CharacterViewer({ family, faces, names }: { family: FamilySlug; 
         </p>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <figure className="min-w-0 rounded-xl border border-line bg-surface lg:sticky lg:top-24">
+      <div className="grid items-start gap-6 @sm:grid-cols-2">
+        <figure className="min-w-0 rounded-xl border border-line bg-surface @sm:sticky @sm:top-24">
           <svg viewBox="0 0 1000 860" aria-hidden="true" className="block w-full overflow-hidden">
             {guides.map((guide) => (
               <g key={guide.label}>

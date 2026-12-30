@@ -1,5 +1,5 @@
 import { ArrowRightStrokeIcon } from "@liteds/icons-react";
-import NextLink from "next/link";
+import NextLink from "@/components/site/link";
 import type { ReactNode } from "react";
 import { en as copy } from "@/content/en";
 import { cn } from "@/lib/cn";

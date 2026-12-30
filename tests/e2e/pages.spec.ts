@@ -67,6 +67,23 @@ test.describe("SEO files", () => {
   });
 });
 
+test.describe("static files", () => {
+  test("every page shares one image, and it exists", async ({ page, request }) => {
+    for (const path of ["/", "/sans", "/setup/web"]) {
+      await page.goto(path);
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", "https://litefonts.vercel.app/og.png");
+    }
+    const image = await request.get("/og.png");
+    expect(image.headers()["content-type"]).toBe("image/png");
+  });
+
+  test("the file that verifies the site for Google answers", async ({ request }) => {
+    const response = await request.get("/google15f00b94d0e2a82c.html", { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
+    expect(await response.text()).toContain("google-site-verification");
+  });
+});
+
 test.describe("header", () => {
   test("shows the version, and the release date on tap or hover", async ({ page }) => {
     await openPage(page, "/");
@@ -77,8 +94,17 @@ test.describe("header", () => {
   });
 });
 
-test("the web guides of 0.0.0 lead to their section on the Web page", async ({ page }) => {
-  for (const [from, to] of [["css", "/docs/web"], ["react", "/docs/web#nextjs-and-react"], ["tailwind", "/docs/web#tailwind-css"]] as const) {
+test("the guides of earlier versions lead to the setup pages", async ({ page }) => {
+  for (const [from, to] of [
+    ["css", "/setup/web"],
+    ["web", "/setup/web"],
+    ["react", "/setup/web#nextjs-and-react"],
+    ["tailwind", "/setup/web#tailwind-css"],
+    ["swift", "/setup/apple"],
+    ["android", "/setup/android"],
+    ["windows", "/setup/windows"],
+    ["react-native", "/setup/react-native"],
+  ] as const) {
     await openPage(page, `/docs/${from}`);
     await expect(page).toHaveURL(new RegExp(`${to}$`));
     const id = to.split("#")[1];

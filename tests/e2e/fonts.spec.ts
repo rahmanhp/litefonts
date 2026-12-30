@@ -25,7 +25,7 @@ test("the type tester switches family and keeps typed text", { tag: "@smoke" }, 
 test("the character viewer shows a character with its measurements", { tag: "@smoke" }, async ({ page }) => {
   await openPage(page, "/sans");
   const list = page.getByRole("group", { name: "Characters", exact: true });
-  const details = page.locator("figcaption");
+  const details = page.getByRole("region", { name: "Characters", exact: true }).locator("figcaption");
   await list.getByRole("button", { name: /^Q / }).click();
   await expect(details).toContainText("latin capital letter Q");
   await expect(details).toContainText("U+0051");
@@ -43,7 +43,7 @@ test("an English page loads only Latin font files", async ({ page }) => {
   page.on("request", (request) => {
     if (request.url().includes(".woff2")) files.push(request.url().split("/").pop()!);
   });
-  await openPage(page, "/docs/web");
+  await openPage(page, "/setup/web");
   expect(files.length).toBeGreaterThan(0);
   expect(files.filter((file) => !/^lite-(sans|mono)-(latin|symbols)\./.test(file))).toEqual([]);
 });

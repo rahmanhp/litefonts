@@ -25,7 +25,7 @@ test.describe("site shell", () => {
     await openPage(page, "/");
     if (isMobile) {
       await page.getByRole("button", { name: "Open menu" }).click();
-      await page.getByRole("dialog").getByRole("link", { name: "Mono", exact: true }).click();
+      await page.getByRole("dialog").getByRole("link", { name: "Lite Mono", exact: true }).click();
     } else {
       await page.getByRole("banner").getByRole("link", { name: "Mono", exact: true }).click();
     }
@@ -58,26 +58,26 @@ test.describe("site shell", () => {
     }
   });
 
-  test("only the current section and the Lite ecosystem start open in the sidebar", async ({ page, isMobile }) => {
+  test("the fonts and the current section start open in the sidebar", async ({ page, isMobile }) => {
     const openSidebar = async () => {
       if (!isMobile) return page.getByRole("navigation", { name: "Docs" });
       await page.getByRole("button", { name: "Open menu" }).click();
       return page.getByRole("dialog");
     };
     const expectDefault = async (scope: Awaited<ReturnType<typeof openSidebar>>) => {
-      await expect(scope.getByRole("button", { expanded: true })).toHaveText(["Packages", "Lite ecosystem"]);
-      await expect(scope.getByRole("link", { name: "Web", exact: true })).toHaveAttribute("aria-current", "page");
-      await expect(scope.getByRole("link", { name: "FAQ", exact: true })).toBeHidden();
+      await expect(scope.getByRole("button", { expanded: true })).toHaveText(["Fonts", "Typography"]);
+      await expect(scope.getByRole("link", { name: "Weights and italics", exact: true })).toHaveAttribute("aria-current", "page");
+      await expect(scope.getByRole("link", { name: "FAQ", exact: true })).toHaveCount(0);
     };
-    await openPage(page, "/docs/web");
+    await openPage(page, "/docs/weights");
     const scope = await openSidebar();
     await expectDefault(scope);
 
     // Sections open and close by hand, and a reload goes back to the default.
     await scope.getByRole("button", { name: "More", exact: true }).click();
-    await scope.getByRole("button", { name: "Packages", exact: true }).click();
+    await scope.getByRole("button", { name: "Typography", exact: true }).click();
     await expect(scope.getByRole("link", { name: "FAQ", exact: true })).toBeVisible();
-    await expect(scope.getByRole("link", { name: "Web", exact: true })).toBeHidden();
+    await expect(scope.getByRole("link", { name: "Weights and italics", exact: true })).toHaveCount(0);
     await page.reload();
     await expectDefault(await openSidebar());
   });
@@ -86,10 +86,11 @@ test.describe("site shell", () => {
     await openPage(page, "/docs");
     let scope = page.getByRole("navigation", { name: "Docs" });
     if (isMobile) {
-      // Up to 1024px the drawer has the same "Find a page" field, the docs groups and the ecosystem.
+      // Up to 1024px the sidebar is in the drawer.
       await page.getByRole("button", { name: "Open menu" }).click();
       scope = page.getByRole("dialog");
     }
+    await scope.getByRole("button", { name: "Lite ecosystem" }).click();
     for (const [name, href] of [["Lite Design System", "https://litedesignsystem.vercel.app"], ["Lite Icons", "https://liteicons.vercel.app"], ["Lite Logos", "https://litelogos.vercel.app"]]) {
       const link = scope.getByRole("link", { name: new RegExp(`^${name}`) });
       await expect(link).toHaveAttribute("href", href);

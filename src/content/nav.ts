@@ -1,7 +1,9 @@
+import type { PlatformId } from "@/lib/platforms";
+
 /**
  * The site's one nav tree. `label` is the sidebar text, `title` the H1 (falls back to `label`) and `description` the
- * lead and meta description. `ready: true` marks a page whose MDX file exists (`docs/<slug>.mdx` or
- * `pages/<slug>.mdx`); only ready pages are linked, so the site never links to a missing page. The sidebar, search,
+ * lead and meta description. `ready: true` marks a page whose MDX file exists (`docs/<slug>.mdx`,
+ * `setup/<slug>.mdx` or `pages/<slug>.mdx`); only ready pages are linked, so the site never links to a missing page. The sidebar, search,
  * pager, footer and sitemap all read this tree.
  */
 export type NavPage = {
@@ -10,32 +12,36 @@ export type NavPage = {
   title?: string;
   description: string;
   ready?: boolean;
-  /** A page that lives outside the docs (such as the Changelog) but is listed in the docs sidebar. */
+  /** A page that lives outside `/docs` (such as Download or Lite Sans) but is listed in the sidebar. */
   href?: string;
 };
 
-export type NavGroup = { label: string; pages: NavPage[] };
+/** `slug` picks the icon of a group; an `open` group starts open on every page. */
+export type NavGroup = { slug: string; label: string; open?: boolean; pages: NavPage[] };
 
-/** Docs: `/docs` (Overview) and `/docs/<slug>`, with the sidebar. */
+/** Docs: `/docs` (Overview) and `/docs/<slug>`, in sidebar order. The section of the picked platform (SETUP) sits after the fonts. */
 export const DOCS: NavGroup[] = [
   {
+    slug: "start",
     label: "Getting started",
     pages: [
       { slug: "", label: "Overview", title: "Getting started", description: "Add Lite Sans, Lite Mono and Lite Serif to a website, an app or your computer.", ready: true },
       { slug: "desktop", label: "Figma and desktop", title: "Using Figma and desktop apps", description: "Install the TTF files on your computer to use them in Figma, Office and other apps.", ready: true },
+      { slug: "download", label: "Download", description: "", ready: true, href: "/download" },
     ],
   },
   {
-    label: "Packages",
+    slug: "fonts",
+    label: "Fonts",
+    open: true,
     pages: [
-      { slug: "web", label: "Web", title: "Using the web package", description: "Add Lite Fonts to a website with CSS, Next.js, React or Tailwind CSS, from npm or the CDN.", ready: true },
-      { slug: "swift", label: "iOS, iPadOS, and macOS", title: "Using iOS, iPadOS, and macOS", description: "Add Lite Fonts to an iPhone, iPad or Mac app with Swift Package Manager, for SwiftUI, UIKit and AppKit.", ready: true },
-      { slug: "android", label: "Android", title: "Using Android", description: "Add Lite Fonts to a Jetpack Compose app from Maven Central, or use them in Views.", ready: true },
-      { slug: "windows", label: "Windows", title: "Using Windows", description: "Add Lite Fonts to a WinUI 3 app from NuGet, in XAML and C#.", ready: true },
-      { slug: "react-native", label: "React Native and Expo", title: "Using React Native and Expo", description: "Load Lite Fonts in an Expo app, or link the files in an app without Expo.", ready: true },
+      { slug: "sans", label: "Lite Sans", description: "", ready: true, href: "/sans" },
+      { slug: "mono", label: "Lite Mono", description: "", ready: true, href: "/mono" },
+      { slug: "serif", label: "Lite Serif", description: "", ready: true, href: "/serif" },
     ],
   },
   {
+    slug: "typography",
     label: "Typography",
     pages: [
       { slug: "weights", label: "Weights and italics", description: "Every family runs from 200 to 800 in one variable file, with a second one for italics.", ready: true },
@@ -45,16 +51,27 @@ export const DOCS: NavGroup[] = [
     ],
   },
   {
+    slug: "more",
     label: "More",
     pages: [
       { slug: "credits", label: "Credits and changes", description: "Lite Fonts is built on three open fonts. This page says which ones, and what changed.", ready: true },
       { slug: "faq", label: "FAQ", title: "Questions and answers", description: "License, file sizes, Google Fonts and how Lite Fonts fits the rest of Lite.", ready: true },
       { slug: "changelog", label: "Changelog", description: "", ready: true, href: "/changelog" },
+      { slug: "license", label: "License", description: "", ready: true, href: "/license" },
     ],
   },
 ];
 
-/** Site pages: `/<slug>`, without the sidebar. Their pager follows this order. */
+/** The setup page of each platform: `/setup/<platform>`. The sidebar lists the one of the picked platform. */
+export const SETUP: (NavPage & { slug: PlatformId })[] = [
+  { slug: "web", label: "Setup", title: "Web setup", description: "Add Lite Fonts to a website with CSS, Next.js, React or Tailwind CSS, from npm or the CDN.", ready: true },
+  { slug: "apple", label: "Setup", title: "iOS, iPadOS, and macOS setup", description: "Add Lite Fonts to an iPhone, iPad or Mac app with Swift Package Manager, for SwiftUI, UIKit and AppKit.", ready: true },
+  { slug: "android", label: "Setup", title: "Android setup", description: "Add Lite Fonts to a Jetpack Compose app from Maven Central, or use them in Views.", ready: true },
+  { slug: "windows", label: "Setup", title: "Windows setup", description: "Add Lite Fonts to a WinUI 3 app from NuGet, in XAML and C#.", ready: true },
+  { slug: "react-native", label: "Setup", title: "React Native and Expo setup", description: "Load Lite Fonts in an Expo app, or link the files in an app without Expo.", ready: true },
+];
+
+/** Site pages: `/<slug>`. */
 export const PAGES: NavPage[] = [
   { slug: "download", label: "Download", description: "TTF, OTF and variable files of Lite Sans, Lite Mono and Lite Serif, upright and italic, for Figma, Office and other desktop apps, and packages for websites, iOS, Android, Windows and React Native.", ready: true },
   { slug: "license", label: "License", description: "The fonts are free and open under the SIL Open Font License. The website and its code are not.", ready: true },

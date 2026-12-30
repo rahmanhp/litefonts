@@ -11,7 +11,7 @@ implementation("io.github.rahmanhp:liteds-fonts:<version>")
 Text("Hello", fontFamily = LiteFonts.Sans, fontWeight = FontWeight.SemiBold)
 ```
 
-Full guide: [litefonts.vercel.app/docs/android](https://litefonts.vercel.app/docs/android).
+Full guide: [litefonts.vercel.app/setup/android](https://litefonts.vercel.app/setup/android).
 
 ## License
 

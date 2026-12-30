@@ -1,7 +1,7 @@
 import { LinkStrokeIcon } from "@liteds/icons-react";
 import { Kbd } from "@liteds/react/kbd";
 import type { MDXComponents } from "mdx/types";
-import NextLink from "next/link";
+import NextLink from "@/components/site/link";
 import type { ComponentProps, ReactNode } from "react";
 import { Callout } from "@/components/docs/callout";
 import { CardGrid, DocCard } from "@/components/docs/cards";

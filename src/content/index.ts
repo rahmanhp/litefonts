@@ -6,12 +6,12 @@ import type { MDXContent } from "mdx/types";
  */
 export const CONTENT: Record<string, () => Promise<{ default: MDXContent }>> = {
   "docs/overview": () => import("./docs/overview.mdx"),
-  "docs/web": () => import("./docs/web.mdx"),
+  "setup/web": () => import("./setup/web.mdx"),
   "docs/desktop": () => import("./docs/desktop.mdx"),
-  "docs/swift": () => import("./docs/swift.mdx"),
-  "docs/android": () => import("./docs/android.mdx"),
-  "docs/windows": () => import("./docs/windows.mdx"),
-  "docs/react-native": () => import("./docs/react-native.mdx"),
+  "setup/apple": () => import("./setup/apple.mdx"),
+  "setup/android": () => import("./setup/android.mdx"),
+  "setup/windows": () => import("./setup/windows.mdx"),
+  "setup/react-native": () => import("./setup/react-native.mdx"),
   "docs/weights": () => import("./docs/weights.mdx"),
   "docs/features": () => import("./docs/features.mdx"),
   "docs/mixing": () => import("./docs/mixing.mdx"),

@@ -15,10 +15,129 @@ html {
   --font-serif: "Lite Serif", ui-serif, Georgia, serif;
   /* The font of a plain <code>; without it, highlighted code falls back to the system's. */
   --default-mono-font-family: var(--font-mono);
+  /* A check that takes the place of an icon (Copy). Newer versions of Lite have it. */
+  --animate-spring-in: pop-in 450ms linear(0, 0.06, 0.186, 0.329, 0.466, 0.584, 0.682, 0.76, 0.821, 0.868, 0.903, 0.929, 0.949, 0.963, 0.973, 0.981, 0.986, 0.99, 0.993, 0.995, 0.997, 0.998, 0.998, 0.999, 1);
+}
+
+/*
+ * Site only: the scroll bars are drawn over the content (`src/components/site/scroll-bars.tsx`), so an area keeps its width
+ * when it starts to scroll. Touch screens have such bars already; without scripts or in forced colors the browser's stay.
+ */
+[data-scroll-bar] {
+  display: none;
+}
+@media (scripting: enabled) and (pointer: fine) and (forced-colors: none) {
+  *,
+  *::before,
+  *::after {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
+  [data-scroll-bar] {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    display: block;
+    padding: 2px;
+    background-color: currentColor;
+    background-clip: content-box;
+    border-radius: var(--radius-full);
+    opacity: 0;
+    pointer-events: none;
+    touch-action: none;
+    transition: opacity var(--duration-slow) var(--ease-out);
+  }
+  [data-scroll-bar="x"] {
+    height: 10px;
+  }
+  [data-scroll-bar="y"] {
+    width: 10px;
+  }
+  [data-scroll-bar][data-on] {
+    opacity: 0.35;
+    pointer-events: auto;
+  }
+  [data-scroll-bar][data-on]:is(:hover, :active) {
+    opacity: 0.6;
+  }
+}
+@media print {
+  [data-scroll-bar] {
+    display: none !important;
+  }
+}
+
+/*
+ * Site only: a preview with a theme of its own (`data-theme` inside the page). `@liteds/css` 0.0.2 switches the colors
+ * only for the whole page, so here are its Dark and Light colors for a part of it.
+ */
+body [data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: var(--liteds-neutral-950);
+  --color-surface: var(--liteds-neutral-900);
+  --color-muted: var(--liteds-neutral-800);
+  --color-line: var(--liteds-neutral-800);
+  --color-line-strong: var(--liteds-neutral-700);
+  --color-fg: var(--liteds-neutral-50);
+  --color-fg-muted: var(--liteds-neutral-400);
+  --color-fg-subtle: var(--liteds-neutral-500);
+  --color-inverse: var(--liteds-neutral-50);
+  --color-primary: var(--liteds-blue-600);
+  --color-primary-hover: var(--liteds-blue-500);
+  --color-primary-fg: var(--liteds-white);
+  --color-primary-subtle: var(--liteds-blue-950);
+  --color-link: var(--liteds-blue-400);
+  --color-ring: var(--liteds-blue-400);
+  --color-success: var(--liteds-green-400);
+  --color-success-subtle: var(--liteds-green-950);
+  --color-warning: var(--liteds-amber-400);
+  --color-warning-subtle: var(--liteds-amber-950);
+  --color-danger: var(--liteds-red-400);
+  --color-danger-solid: var(--liteds-red-600);
+  --color-danger-subtle: var(--liteds-red-950);
+  --color-info: var(--liteds-cyan-400);
+  --color-info-subtle: var(--liteds-cyan-950);
+  --color-material-bar: #0a0a0abf;
+  --color-material-overlay: #0a0a0ad9;
+  --color-material-scrim: #00000099;
+}
+body [data-theme="light"] {
+  color-scheme: light;
+  --color-bg: var(--liteds-white);
+  --color-surface: var(--liteds-neutral-50);
+  --color-muted: var(--liteds-neutral-100);
+  --color-line: var(--liteds-neutral-200);
+  --color-line-strong: var(--liteds-neutral-300);
+  --color-fg: var(--liteds-neutral-950);
+  --color-fg-muted: var(--liteds-neutral-600);
+  --color-fg-subtle: var(--liteds-neutral-500);
+  --color-inverse: var(--liteds-neutral-950);
+  --color-primary: var(--liteds-blue-600);
+  --color-primary-hover: var(--liteds-blue-700);
+  --color-primary-fg: var(--liteds-white);
+  --color-primary-subtle: var(--liteds-blue-50);
+  --color-link: var(--liteds-blue-600);
+  --color-ring: var(--liteds-blue-600);
+  --color-success: var(--liteds-green-600);
+  --color-success-subtle: var(--liteds-green-50);
+  --color-warning: var(--liteds-amber-600);
+  --color-warning-subtle: var(--liteds-amber-50);
+  --color-danger: var(--liteds-red-600);
+  --color-danger-solid: var(--liteds-red-600);
+  --color-danger-subtle: var(--liteds-red-50);
+  --color-info: var(--liteds-cyan-600);
+  --color-info-subtle: var(--liteds-cyan-50);
+  --color-material-bar: #ffffffbf;
+  --color-material-overlay: #ffffffd9;
+  --color-material-scrim: #00000066;
 }
 
 /* Code highlighting (build time, `src/lib/highlight.tsx`): every token color is a Lite color token. */
-:root {
+:root,
+[data-theme] {
   --liteds-code-foreground: var(--color-fg);
   --liteds-code-background: transparent;
   --liteds-code-token-keyword: var(--color-link);
@@ -32,4 +151,9 @@ html {
   --liteds-code-token-link: var(--color-link);
   --liteds-code-token-inserted: var(--color-success);
   --liteds-code-token-deleted: var(--color-danger);
+}
+
+/* Site only: the copy icon of a code box pops into its check. */
+button[aria-label="Copied"] svg {
+  animation: var(--animate-spring-in);
 }

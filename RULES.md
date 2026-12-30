@@ -1,30 +1,34 @@
 # Lite ecosystem — rules
 
-The same file lives in `rahmanhp/lite`, `rahmanhp/liteicons` and `rahmanhp/litelogos`; change it in all three at
-once. It holds the rules shared by the ecosystem. Each repo's `CLAUDE.md` and `NOTES.md` add what is its own (stack,
-pages, packages), and win where they are more specific.
+The same file lives in `rahmanhp/lite`, `rahmanhp/litefonts`, `rahmanhp/liteicons` and `rahmanhp/litelogos`. The one in
+`lite` leads: change it there first, then copy it to the others with their next work. It holds the rules shared by the
+ecosystem. Each repo's `CLAUDE.md` and `NOTES.md` add what is its own (stack, pages, packages), and win where they are
+more specific.
 
 ## Ecosystem and naming
 
-- Lite Design System (short: Lite), Lite Icons and Lite Logos are one ecosystem: same author, tooling and
-  standards, linked to each other. Lite comes first until its full release; Icons and Logos follow its shell and
-  tokens.
+- Lite Design System (short: Lite), Lite Fonts, Lite Icons and Lite Logos are one ecosystem: same author, tooling and
+  standards, linked to each other. They are named, and worked on, in that order. Lite comes first; the others follow its
+  shell and tokens.
 - Every new name uses the prefix `liteds`: npm `@liteds/*`, storage keys `liteds:`. The old name "Lite UI" is
   retired. Figma kits are **Lite UI Kits** ("Lite Web UI Kit", "Lite iOS and iPadOS UI Kit"…).
-- Sites: https://litedesignsystem.vercel.app, https://liteicons.vercel.app, https://litelogos.vercel.app.
+- Sites: https://litedesignsystem.vercel.app, https://litefonts.vercel.app, https://liteicons.vercel.app,
+  https://litelogos.vercel.app.
 
 ## Repos and privacy
 
-- `lite`, `liteicons` and `litelogos` are public (Rahman's decision, 23 Dec 2026). Feedback goes to the Issues and
-  Discussions of the product's own repo; `rahmanhp/litefeedback` is retired and deleted once 0.0.2 is live.
+- All four repos are public. Feedback goes to the Issues and Discussions of the product's own repo;
+  `rahmanhp/litefeedback` is retired. Each repo has a `SECURITY.md`, a `CONTRIBUTING.md` and a pull request template.
 - Public is not open source: anyone may use the products in personal and commercial work, nobody may resell them, and
   the site code is there to read only. Each repo's `LICENSE` says so; keep the license pages, READMEs and packages in
   line with it, and never put a package under MIT or another open-source license.
+- The one exception is Lite Fonts: the fonts and their packages are modified versions of open fonts and stay under the SIL
+  Open Font License 1.1. Its site code is not open.
 - Everything pushed is public at once, on every branch: no secrets, personal data or private notes in files, commit
   messages, issues or Actions logs. Workflows never use `pull_request_target` or give secrets to pull requests.
 - Rahman's email and other personal details never go to an outside service. Secrets are never asked for or pasted
   in chat; they are saved in the service's own settings.
-- In a session on one repo, the other two are references only unless Rahman says otherwise.
+- In a session on one repo, the other three are references only unless Rahman says otherwise.
 
 ## Working with Rahman
 
@@ -41,7 +45,10 @@ pages, packages), and win where they are more specific.
   own instructions say. GitHub deletes merged head branches automatically.
 - Every new session starts on `dev`. If it opened on a `claude/*` branch, switch to `dev` and delete that branch, locally
   and on GitHub; if the sandbox cannot delete it on GitHub, tell Rahman, who deletes it in the GitHub UI.
-- Develop, fix and test on `dev`; a push to `dev` makes a Vercel preview, where changes are checked.
+- Develop, fix and test on `dev`. A push to `dev` makes a Vercel preview only when the message of its last commit contains
+  `[preview]`: use it when Rahman should check something. (A repo without that rule in `vercel.json` still builds each push.)
+- The next release is one for all four: Lite 0.0.3, Lite Fonts 0.0.2, Lite Icons 0.0.3 and Lite Logos 0.0.3. First the
+  development of all four, then Figma, then `staging` and Rahman's review, then `main` together.
 - Release only when Rahman says so, in this order: `release` once; `checkpoint` (`dev` → `staging`), which starts the
   full test suite; fix any error on `dev` and run `checkpoint` again until `staging` is green; Rahman reviews
   `staging`; `deploy` (`staging` → `main`) only after his OK. Never push `staging` or `main` without these go-aheads.
@@ -69,7 +76,7 @@ pages, packages), and win where they are more specific.
 - E2e runs in GitHub Actions (`ci.yml`), not in the sandbox, to save tokens: a push to `dev` runs the smoke set (tests
   tagged `@smoke`), a push to `staging` runs the full suite. Tag a test `@smoke` only when it guards a main flow:
   keep the smoke set small and bundle commits into one push. After a push, wait for a green CI
-  run and a Ready Vercel preview, and check the change there before reporting done.
+  run and, with `[preview]`, a Ready Vercel preview, and check the change there before reporting done.
 - When Actions can't run (billing or quota), run `npm run test:e2e:smoke` in the sandbox
   before a push to `dev` and `npm run test:e2e` before `checkpoint`, and say so.
 - Dependabot opens monthly grouped updates on `dev`; run CI by hand on its branch, then squash-merge it once green.
@@ -77,8 +84,8 @@ pages, packages), and win where they are more specific.
 ## Design
 
 - Figma is where the design started. During v0 (0.x), fixes go straight to code; Figma is not updated along the way.
-- Before a major bump (0 → 1), a snapshot task records the last v0 in each Application Figma file (Lite, Lite Icons,
-  Lite Logos). Rahman prepares the redesign for the next major; its code starts from his approved design.
+- Before a major bump (0 → 1), a snapshot task records the last v0 in each Application Figma file (Lite, Lite Fonts,
+  Lite Icons, Lite Logos). Rahman prepares the redesign for the next major; its code starts from his approved design.
 - Figma housekeeping: remove nodes only by explicit IDs; temporary work goes on a page "__claude-temp (boleh
   dihapus)", deleted afterwards; the first new frame on a page starts at x = −50000, y = −50000, each next one 160px
   to the right (leftmost on top in Layers); outdated designs move to the **Trash** page; Figma copy is English;
@@ -86,6 +93,11 @@ pages, packages), and win where they are more specific.
 
 ## Site standards
 
+- How a site looks and behaves (addresses, sidebar, page layout, preview, motion, scroll bars) is written once, in
+  [docs/WEBSITE-STANDARD.md](https://github.com/rahmanhp/lite/blob/dev/docs/WEBSITE-STANDARD.md) of `lite`. The other repos
+  link to it and note only where they differ.
+- Vercel's free limits: every site becomes a static export with few previews, following
+  [docs/VERCEL-LIMITS.md](https://github.com/rahmanhp/lite/blob/dev/docs/VERCEL-LIMITS.md) of `lite`.
 - Next.js App Router + TypeScript, Tailwind v4 only as the engine for Lite tokens (no raw Tailwind values), Light and
   Dark following the system unless the visitor picks one. The favicon follows the site's theme.
 - Content pages: MDX compiled at build time, every page static (`generateStaticParams` + `dynamicParams = false`), one
@@ -98,8 +110,8 @@ pages, packages), and win where they are more specific.
 
 ## Versions and packages
 
-- Lite, Lite Icons and Lite Logos start at 0.0.0, then each moves on its own. A major change in Lite means Icons and
-  Logos adapt.
+- Lite, Lite Fonts, Lite Icons and Lite Logos start at 0.0.0, then each keeps its own number. A major change in Lite means
+  the others adapt.
 - One version per repo: every npm package has the version of its own website, and `release` moves them together. When
   only Lite goes up, only the packages in `lite` go up.
 - No release without a real change, counted per repo: one real change moves the site and all its packages.

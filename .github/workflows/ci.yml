@@ -44,16 +44,12 @@ jobs:
             next-cache-${{ hashFiles('package-lock.json') }}-
             next-cache-
       - run: npm run build
-      # Hands the production build and the generated public files to the e2e job so they are not built twice.
+      # Hands the static export (with the ZIPs) to the e2e job so it is not built twice.
       - if: env.SMOKE_ONLY != 'true'
         uses: actions/upload-artifact@v7
         with:
           name: next-build
-          path: |
-            .next
-            !.next/cache
-            public/downloads
-          include-hidden-files: true
+          path: out
           retention-days: 1
       # Smoke e2e on `dev`: here, not in a job of its own, so nothing is installed or handed over twice.
       - if: env.SMOKE_ONLY == 'true'
@@ -93,6 +89,7 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: next-build
+          path: out
       # The browser is cached by the Playwright version in the lockfile; system libraries are installed every run.
       - id: playwright-cache
         uses: actions/cache@v6

@@ -5,9 +5,9 @@ import { en as copy } from "@/content/en";
 import { FAMILIES, FAMILY_SLUGS, type FamilySlug } from "@/lib/fonts";
 import { SITE } from "@/lib/site";
 
-export const alt = copy.meta.title;
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+/** `/og.png`, a file with an extension so a static host serves it as an image. */
+export const dynamic = "force-static";
+const size = { width: 1200, height: 630 };
 
 /** Lite tokens (Light) as hex, since the image is drawn outside the page's CSS. */
 const PRIMARY = "#1955ff";
@@ -16,7 +16,7 @@ const WHITE = "#ffffff";
 const font = (slug: FamilySlug) => readFile(join(process.cwd(), `packages/fonts/static/lite-${slug}-600.ttf`));
 
 /** Share image: "Lite" in each family on the brand blue, with the address below. */
-export default async function OpengraphImage() {
+export async function GET() {
   const files = await Promise.all(FAMILY_SLUGS.map(font));
   return new ImageResponse(
     (

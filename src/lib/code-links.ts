@@ -7,7 +7,7 @@ import { hrefOf } from "@/lib/nav";
 const CODE_LINKS: Record<string, string> = {
   "@liteds/fonts": "web",
   "@liteds/fonts-react-native": "react-native",
-  LiteDSFonts: "swift",
+  LiteDSFonts: "apple",
   "io.github.rahmanhp:liteds-fonts": "android",
   "LiteDS.Fonts": "windows",
   ss01: "features",

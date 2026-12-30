@@ -8,6 +8,7 @@ import { Kbd } from "@liteds/react/kbd";
 import { useRouter } from "next/navigation";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { useEffect, useMemo, useState } from "react";
+import type { SearchPage } from "@/app/search.json/route";
 import { en as copy } from "@/content/en";
 import { cn } from "@/lib/cn";
 import { focusFieldWithKeyboardOnly } from "@/lib/keyboard";
@@ -23,16 +24,28 @@ export function openSearch() {
   window.dispatchEvent(new Event(OPEN_EVENT));
 }
 
-export type SearchPage = { label: string; trail: string; href: string; sections: { id: string; label: string }[] };
-
 /**
  * Figma `Search`: the header field (256px above 1024px, an icon button below) opens a dialog over the font pages, the docs
- * and their sections (`## ` headings), also with ⌘K or Ctrl+K.
+ * and their sections (`## ` headings), also with ⌘K or Ctrl+K. The list of pages loads when it first opens.
  */
-export function SiteSearch({ pages }: { pages: SearchPage[] }) {
+export function SiteSearch() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [pages, setPages] = useState<SearchPage[] | null>(null);
+
+  useEffect(() => {
+    if (!open || pages) return;
+    let current = true;
+    fetch("/search.json")
+      .then((response) => response.json())
+      .then((list: SearchPage[]) => current && setPages(list))
+      // Offline: the next time it opens tries again.
+      .catch(() => {});
+    return () => {
+      current = false;
+    };
+  }, [open, pages]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -52,6 +65,7 @@ export function SiteSearch({ pages }: { pages: SearchPage[] }) {
 
   const q = query.trim().toLowerCase();
   const results = useMemo(() => {
+    if (!pages) return [];
     if (!q) return pages.map((page) => ({ ...page, hits: [] as SearchPage["sections"] }));
     return pages.flatMap((page) => {
       const own = `${page.label} ${page.trail}`.toLowerCase().includes(q);
@@ -93,7 +107,7 @@ export function SiteSearch({ pages }: { pages: SearchPage[] }) {
           <Command className="shadow-lg" shouldFilter={false} loop>
             <CommandInput placeholder={t.placeholder} aria-label={t.label} value={query} onValueChange={setQuery} />
             <CommandList className="max-h-[min(28rem,60vh)] overscroll-contain">
-              <CommandEmpty>{t.empty}</CommandEmpty>
+              {pages && <CommandEmpty>{t.empty}</CommandEmpty>}
               {results.length > 0 && (
                 <CommandGroup heading={t.pages}>
                   {results.map((page) => (

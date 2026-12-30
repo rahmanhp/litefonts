@@ -16,11 +16,11 @@ dev ──▶ staging ──▶ main
 | `staging` | Release candidate | https://litefonts-staging.vercel.app (preview) |
 | `main`    | Production        | https://litefonts.vercel.app |
 
-Vercel skips a preview build when the commits since the branch's last deployment change only `*.md` files or
-`docs/` (`ignoreCommand` in `vercel.json`); production always builds. This keeps Deployment Storage (a Hobby limit) low.
+Vercel makes a preview of `dev` only when the last commit message of a push contains `[preview]` (`ignoreCommand` in
+`vercel.json`); `staging` and `main` always build. Why: [docs/VERCEL-LIMITS.md](docs/VERCEL-LIMITS.md).
 
-These are the only branches. Develop, fix and test only on `dev`; a push to `dev` only creates a Vercel preview,
-which is where changes get checked. `staging` is
+These are the only branches. Develop, fix and test only on `dev`; changes get checked in a preview
+(`[preview]`). `staging` is
 updated only by `checkpoint` and `main` only by `deploy`, each after Rahman's go-ahead. Fixes to
 a feature that has not reached production go into the pending release, not a separate patch version.
 
@@ -37,7 +37,7 @@ npm run dev    # http://localhost:3000
 | Script | What it does |
 | ------ | ------------ |
 | `npm run dev` | Development server |
-| `npm run build` / `npm run start` | Production build and server |
+| `npm run build` / `npm run start` | Static export in `out/`, and a server for it that also follows `vercel.json` |
 | `npm run lint` | ESLint (Next.js rules) |
 | `npm run typecheck` | Route types + `tsc --noEmit` |
 | `npm test` | Vitest unit tests |
@@ -48,6 +48,17 @@ npm run dev    # http://localhost:3000
 | `npm run release` | Bump the version (`commit-and-tag-version`) and push `dev` |
 | `npm run native:build` | Copies the fonts into the Swift, Android, Windows and React Native packages (committed) |
 | `npm run downloads` | The ZIPs (TTF, OTF, WOFF2, variable) in `public/downloads/` (git-ignored); run by `prebuild` |
+
+## The website
+
+- A static export: redirects go in `vercel.json`, never in `next.config.ts`; route files that make a file (`sitemap`,
+  `search.json`, `og.png`) are `force-static`.
+- `src/content/nav.ts` lists every page once and drives the sidebar, search, pager, footer and sitemap. Docs are
+  `src/content/docs/<slug>.mdx`, the platform guides `src/content/setup/<platform>.mdx`.
+- What the font pages show (preview text, when to use, code per platform) comes from `src/content/font-pages.ts` and
+  `src/lib/font-code.ts`.
+- Link with `src/components/site/link.tsx`, not `next/link`.
+- Look and behaviour: [WEBSITE-STANDARD.md](https://github.com/rahmanhp/lite/blob/dev/docs/WEBSITE-STANDARD.md) of `lite`.
 
 ## Building the fonts
 

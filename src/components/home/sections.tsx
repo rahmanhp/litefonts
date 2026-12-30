@@ -1,6 +1,6 @@
 import { CodeStrokeIcon, CubeStrokeIcon, DownloadSimpleStrokeIcon, DownloadStrokeIcon, GridFourStrokeIcon, SparkleStrokeIcon, StarStrokeIcon, TextAaStrokeIcon } from "@liteds/icons-react";
 import { Badge } from "@liteds/react/badge";
-import NextLink from "next/link";
+import NextLink from "@/components/site/link";
 import type { ReactNode } from "react";
 import { Code } from "@/components/docs/code";
 import { TypeTester } from "@/components/fonts/type-tester";

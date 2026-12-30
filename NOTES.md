@@ -11,7 +11,7 @@ Part of the Lite ecosystem with Lite Design System (`rahmanhp/lite`), Lite Icons
   `io.github.rahmanhp:liteds-fonts` (Android), `LiteDS.Fonts` (Windows)
 - Framework: Next.js (App Router) + TypeScript, MDX docs compiled at build time
 - Styling: Lite (`@liteds/css` tokens through Tailwind CSS v4, `@liteds/react`, `@liteds/icons-react`), set in Lite Fonts
-- Storage: LocalStorage only (`liteds:theme`, `liteds:package-manager`)
+- Storage: LocalStorage (`liteds:theme`, `liteds:package-manager`) and the cookie `liteds-platform` (the platform picked last)
 - Testing: Vitest (unit), Playwright + axe-core (end-to-end, accessibility)
 - Hosting: Vercel (project `litefonts`, domain litefonts.vercel.app)
 

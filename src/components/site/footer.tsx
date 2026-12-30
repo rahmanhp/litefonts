@@ -1,4 +1,4 @@
-import NextLink from "next/link";
+import NextLink from "@/components/site/link";
 import { en as copy } from "@/content/en";
 import { FAMILY_SLUGS } from "@/lib/fonts";
 import { hrefOf } from "@/lib/nav";

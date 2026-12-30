@@ -4,9 +4,11 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
 import { Footer } from "@/components/site/footer";
+import { ScrollBars } from "@/components/site/scroll-bars";
 import { SiteHeader } from "@/components/site/site-header";
 import { en as copy } from "@/content/en";
 import { KEYBOARD_SCRIPT } from "@/lib/keyboard";
+import { SHARE_IMAGE } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { FAVICON_SCRIPT, THEME_SCRIPT } from "@/lib/theme";
 
@@ -26,8 +28,9 @@ export const metadata: Metadata = {
     siteName: SITE.name,
     locale: SITE.locale.replace("-", "_"),
     type: "website",
+    images: [SHARE_IMAGE],
   },
-  twitter: { card: "summary_large_image", title: copy.meta.ogTitle, description: copy.meta.ogDescription },
+  twitter: { card: "summary_large_image", title: copy.meta.ogTitle, description: copy.meta.ogDescription, images: [SHARE_IMAGE] },
   // One SVG favicon; FAVICON_SCRIPT points it at the mark for the site's theme (picked, or the system's).
   // `apple` is the home screen and Safari icon (iOS takes no SVG icon); `public/favicon.ico` is for older browsers.
   icons: {
@@ -57,6 +60,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteHeader />
         <div className="flex flex-1 flex-col">{children}</div>
         <Footer />
+        <ScrollBars />
         {/* Cookieless, anonymous page views and Core Web Vitals (Vercel). See /privacy. */}
         <Analytics />
         <SpeedInsights />
