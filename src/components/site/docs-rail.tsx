@@ -37,7 +37,7 @@ export function DocsRail({ children }: { children: ReactNode }) {
   return (
     <aside
       ref={rail}
-      className="fixed top-16 bottom-0 left-0 flex w-68 flex-col border-r border-line bg-material-bar pb-(--footer-cut) backdrop-blur-bar"
+      className="fixed top-16 bottom-0 left-0 flex w-74 flex-col border-r border-line bg-material-bar pb-(--footer-cut) backdrop-blur-bar"
     >
       {children}
     </aside>

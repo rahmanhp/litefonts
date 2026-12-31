@@ -29,7 +29,7 @@ export function SiteMenu() {
       }
     >
       <DocsSidebar />
-      <div className="flex shrink-0 border-t border-line p-4 *:flex-1">
+      <div className="flex shrink-0 border-t border-line px-5 py-4 *:flex-1 md:px-8">
         <Button asChild>
           <NextLink href="/download">{copy.site.download}</NextLink>
         </Button>

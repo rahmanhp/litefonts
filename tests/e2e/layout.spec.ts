@@ -15,3 +15,16 @@ for (const path of ROUTES) {
     }
   });
 }
+
+test("the sidebar lines up with the logo in the header", async ({ page, isMobile }) => {
+  test.skip(isMobile, "The desktop project checks every width.");
+  const left = (el: Element) => el.getBoundingClientRect().left;
+  for (const width of [1440, 1080, 768, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await openPage(page, "/get-started");
+    const logo = await page.getByRole("banner").locator("a[href='/']").first().evaluate(left);
+    if (width < 1025) await page.getByRole("button", { name: "Open menu" }).click();
+    const field = page.locator("input[aria-keyshortcuts='/']:visible");
+    await expect.poll(() => field.evaluate(left), `${width}px`).toBe(logo);
+  }
+});
