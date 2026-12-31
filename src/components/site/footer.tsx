@@ -18,7 +18,7 @@ const link = (slug: string): FooterLink => {
 function columns(): { title: string; links: FooterLink[] }[] {
   return [
     { title: t.columns.explore, links: ["get-started", "fonts", "typography", "download", "support"].map(link) },
-    { title: t.columns.resources, links: [...["credits", "faq", "changelog"].map(link), { label: t.github, href: SITE.repo, external: true }] },
+    { title: t.columns.resources, links: ["credits", "faq", "changelog"].map(link) },
     {
       title: t.columns.ecosystem,
       links: [

@@ -40,7 +40,6 @@ export const en = {
     footer: {
       tagline: "Three variable fonts that line up. Part of the Lite Design System.",
       columns: { explore: "Explore", resources: "Resources", ecosystem: "Lite ecosystem", legal: "Legal" },
-      github: "GitHub",
       lite: "Lite Design System",
       liteIcons: "Lite Icons",
       liteLogos: "Lite Logos",
