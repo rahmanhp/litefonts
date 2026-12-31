@@ -12,16 +12,16 @@ export type NavPage = {
   title?: string;
   description: string;
   ready?: boolean;
-  /** A page that lives outside `/docs` (such as Download or Lite Sans) but is listed in the sidebar. */
+  /** A page without a file in `docs/` (such as Download or Lite Sans) that is listed in the sidebar. */
   href?: string;
-  /** The page of the group itself, at `/<slug>`: in the sidebar the name of the group opens it. */
+  /** The page of the group itself: in the sidebar the name of the group opens it. */
   lead?: boolean;
 };
 
 /** `slug` picks the icon of a group; an `open` group starts open on every page. */
 export type NavGroup = { slug: string; label: string; open?: boolean; pages: NavPage[] };
 
-/** Docs: `/docs/<slug>`, in sidebar order. The first one is `/get-started`, where `/docs` leads (`vercel.json`). The section of the picked platform (SETUP) sits after the fonts. */
+/** Docs, in sidebar order. Every page is at `/<slug>`, without a `/docs` in front; `vercel.json` leads the old links there. The section of the picked platform (SETUP) sits after the fonts. */
 export const DOCS: NavGroup[] = [
   {
     slug: "start",
@@ -47,7 +47,7 @@ export const DOCS: NavGroup[] = [
     label: "Typography",
     pages: [
       { slug: "weights", label: "Weights and italics", description: "Every family runs from 200 to 800 in one variable file, with a second one for italics.", ready: true },
-      { slug: "features", label: "Letter options", description: "Alternate letters and number styles built into the fonts, turned on with one line of CSS.", ready: true },
+      { slug: "letter-options", label: "Letter options", description: "Alternate letters and number styles built into the fonts, turned on with one line of CSS.", ready: true },
       { slug: "mixing", label: "Mixing families", description: "The three fonts share a line box, so you can combine them without changing the line height.", ready: true },
       { slug: "languages", label: "Languages", description: "All three families cover Latin, Vietnamese, Greek and Cyrillic.", ready: true },
     ],

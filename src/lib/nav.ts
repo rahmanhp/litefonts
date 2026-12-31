@@ -12,7 +12,7 @@ export type NavEntry = {
   group: string | null;
 };
 
-const docHrefOf = (page: NavPage) => page.href ?? (page.lead ? `/${page.slug}` : `/docs/${page.slug}`);
+const docHrefOf = (page: NavPage) => page.href ?? `/${page.slug}`;
 
 /** Every ready docs page in sidebar order, links to other pages (Download, the fonts, Changelog) included. */
 export const DOC_ENTRIES: NavEntry[] = DOCS.flatMap((group) =>
@@ -42,11 +42,8 @@ export const PAGE_ENTRIES: NavEntry[] = PAGES.filter((page) => page.ready).map((
 /** Docs pages with their own MDX file (not the links to site pages such as the Changelog). */
 export const OWN_DOCS = DOC_ENTRIES.filter((entry) => !entry.page.href);
 
-/** The pages under `/docs`. */
-export const DOCS_PAGES = OWN_DOCS.filter((entry) => !entry.page.lead);
-
 export function getDocEntry(slug: string) {
-  return DOCS_PAGES.find((entry) => entry.page.slug === slug) ?? null;
+  return OWN_DOCS.find((entry) => entry.page.slug === slug) ?? null;
 }
 
 export function getSetupEntry(platform: string) {

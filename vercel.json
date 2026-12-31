@@ -63,6 +63,16 @@
       "source": "/docs/:platform(android|windows|react-native)",
       "destination": "/setup/:platform",
       "permanent": true
+    },
+    {
+      "source": "/docs/features",
+      "destination": "/letter-options",
+      "permanent": true
+    },
+    {
+      "source": "/docs/:page(desktop|weights|mixing|languages|credits|faq)",
+      "destination": "/:page",
+      "permanent": true
     }
   ],
   "rewrites": [

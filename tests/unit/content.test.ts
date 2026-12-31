@@ -45,6 +45,14 @@ describe("content and nav", () => {
     }
   });
 
+  it("links from the text only to pages that exist", () => {
+    const pages = new Set(["/", ...PAGES.map((entry) => entry.href), ...FAMILY_SLUGS.map((slug) => `/${slug}`)]);
+    for (const file of onDisk) {
+      const text = fs.readFileSync(`src/content/${file}.mdx`, "utf8");
+      for (const [, href] of text.matchAll(/\]\((\/[^)#]*)/g)) expect(pages, `${file}: ${href}`).toContain(href);
+    }
+  });
+
   it("has a setup page for every platform", () => {
     expect(SETUP_ENTRIES.map((entry) => entry.page.slug)).toEqual(PLATFORMS.map(({ id }) => id));
   });
@@ -53,7 +61,7 @@ describe("content and nav", () => {
     expect(getPager("/serif").next?.href).toBe("/setup/web");
     for (const entry of SETUP_ENTRIES) {
       const { prev, next } = getPager(entry.href);
-      expect([prev?.href, next?.href]).toEqual(["/serif", "/docs/weights"]);
+      expect([prev?.href, next?.href]).toEqual(["/serif", "/weights"]);
     }
   });
 });

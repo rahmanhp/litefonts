@@ -2,13 +2,14 @@
 
 import NextLink from "@/components/site/link";
 import { usePathname } from "next/navigation";
+import { GET_STARTED, OWN_DOCS } from "@/lib/nav";
 
 export type MainNavLink = { label: string; href: string };
 
-/** The section a path belongs to. The docs and the setup pages are part of Get Started. */
+/** The link of the header a path belongs to. The docs and the setup pages are part of Get Started. */
 export function sectionOf(pathname: string) {
   const section = `/${pathname.split("/")[1] ?? ""}`;
-  return section === "/setup" || section === "/docs" ? "/get-started" : section;
+  return section === "/setup" || OWN_DOCS.some((entry) => entry.href === section) ? GET_STARTED.href : section;
 }
 
 /**

@@ -4,7 +4,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check the [docs](https://litefonts.vercel.app/docs) first. Once you get an answer, mark it with **Mark as answer**.
+        Check the docs on [litefonts.vercel.app](https://litefonts.vercel.app) first. Once you get an answer, mark it with **Mark as answer**.
   - type: textarea
     id: question
     attributes:

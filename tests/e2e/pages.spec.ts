@@ -106,6 +106,13 @@ test("addresses of earlier versions lead to their new page", async ({ page }) =>
     ["android", "/setup/android"],
     ["windows", "/setup/windows"],
     ["react-native", "/setup/react-native"],
+    ["desktop", "/desktop"],
+    ["weights#optical-size", "/weights#optical-size"],
+    ["features", "/letter-options"],
+    ["mixing", "/mixing"],
+    ["languages", "/languages"],
+    ["credits", "/credits"],
+    ["faq", "/faq"],
   ] as const) {
     await openPage(page, `/docs/${from}`.replace(/\/$/, ""));
     await expect(page).toHaveURL((url) => `${url.pathname}${url.hash}` === to);

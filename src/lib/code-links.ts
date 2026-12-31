@@ -10,9 +10,9 @@ const CODE_LINKS: Record<string, string> = {
   LiteDSFonts: "apple",
   "io.github.rahmanhp:liteds-fonts": "android",
   "LiteDS.Fonts": "windows",
-  ss01: "features",
-  ss02: "features",
-  zero: "features",
+  ss01: "letter-options",
+  ss02: "letter-options",
+  zero: "letter-options",
 };
 
 /** Where an inline code text links to, or `null`; a page never links to itself. */

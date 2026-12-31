@@ -14,7 +14,7 @@ test.describe("site shell", () => {
     const dialog = page.getByRole("dialog", { name: "Search" });
     await dialog.getByRole("combobox").fill("optical");
     await dialog.getByRole("option", { name: /Optical size/ }).click();
-    await expect(page).toHaveURL(/\/docs\/weights#optical-size$/);
+    await expect(page).toHaveURL(/\/weights#optical-size$/);
     await page.getByRole("button", { name: "Search docs" }).first().click();
     await dialog.getByRole("combobox").fill("serif");
     await dialog.getByRole("option", { name: /^Lite Serif Fonts/ }).click();
@@ -36,7 +36,7 @@ test.describe("site shell", () => {
   test("the header starts with Get Started, which stands for the docs and setup pages too", async ({ page, isMobile }) => {
     test.skip(isMobile, "up to 1024px the links are in the drawer");
     const links = page.getByRole("navigation", { name: "Main" }).getByRole("link");
-    for (const path of ["/get-started", "/docs/weights", "/setup/web"]) {
+    for (const path of ["/get-started", "/weights", "/setup/web"]) {
       await openPage(page, path);
       await expect(links).toHaveText(["Get Started", "Sans", "Mono", "Serif", "License"]);
       await expect(links.first()).toHaveAttribute("aria-current", "page");
@@ -79,7 +79,7 @@ test.describe("site shell", () => {
       await expect(scope.getByRole("link", { name: "Weights and italics", exact: true })).toHaveAttribute("aria-current", "page");
       await expect(scope.getByRole("link", { name: "FAQ", exact: true })).toHaveCount(0);
     };
-    await openPage(page, "/docs/weights");
+    await openPage(page, "/weights");
     const scope = await openSidebar();
     await expectDefault(scope);
 
@@ -93,13 +93,13 @@ test.describe("site shell", () => {
   });
 
   test("the name of a section with its own page opens it, and the arrow beside it the list", async ({ page, isMobile }) => {
-    await openPage(page, "/docs/weights");
+    await openPage(page, "/weights");
     if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
     const scope = isMobile ? page.getByRole("dialog") : page.getByRole("navigation", { name: "Docs" });
     const arrow = scope.getByRole("button", { name: "Show Get Started" });
     await arrow.click();
     await expect(arrow).toHaveAttribute("aria-expanded", "true");
-    await expect(page).toHaveURL(/\/docs\/weights$/);
+    await expect(page).toHaveURL(/\/weights$/);
     await expect(scope.getByRole("link", { name: "Figma and desktop", exact: true })).toBeVisible();
     await scope.getByRole("link", { name: "Get Started", exact: true }).click();
     await expect(page).toHaveURL(/\/get-started$/);

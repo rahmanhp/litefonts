@@ -18,7 +18,7 @@ Earlier releases: [`docs/history/`](history).
   - The site is a static export; redirects moved to `vercel.json`; previews of `dev` only with `[preview]`
   - One sidebar for docs, font pages, Download, Changelog and the legal pages, with a platform picker and Setup
   - The package guides moved from `/docs/<name>` to `/setup/<platform>`; the old links redirect
-  - `/docs` is now `/get-started`, first in the header; the old link redirects
+  - `/docs` is now `/get-started`, first in the header, and no address starts with `/docs` any more; the old links redirect
   - Font pages: preview in real use, code per platform, Copy prompt, Copy code, Copy page, Open in, share
   - Floating scroll bars and soft motion in the docs, none on Home
   - `PRD.md`, `SECURITY.md`, `CONTRIBUTING.md`, the pull request template and this folder

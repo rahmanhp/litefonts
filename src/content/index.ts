@@ -13,7 +13,7 @@ export const CONTENT: Record<string, () => Promise<{ default: MDXContent }>> = {
   "setup/windows": () => import("./setup/windows.mdx"),
   "setup/react-native": () => import("./setup/react-native.mdx"),
   "docs/weights": () => import("./docs/weights.mdx"),
-  "docs/features": () => import("./docs/features.mdx"),
+  "docs/letter-options": () => import("./docs/letter-options.mdx"),
   "docs/mixing": () => import("./docs/mixing.mdx"),
   "docs/languages": () => import("./docs/languages.mdx"),
   "docs/credits": () => import("./docs/credits.mdx"),

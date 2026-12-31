@@ -8,7 +8,7 @@ test.beforeEach(({ isMobile }) => {
 });
 
 test("the bar of the page shows while it scrolls, and can be dragged", { tag: "@smoke" }, async ({ page }) => {
-  await openPage(page, "/docs/weights");
+  await openPage(page, "/weights");
   await expect(bar(page, "y")).toHaveCSS("opacity", "0");
   await page.mouse.move(720, 500);
   await page.mouse.wheel(0, 300);
@@ -30,7 +30,7 @@ test("the bar of the page shows while it scrolls, and can be dragged", { tag: "@
 test("the sidebar shows its bar under the pointer and keeps its width", async ({ page }) => {
   // The sidebar is short, so the window has to be too.
   await page.setViewportSize({ width: 1440, height: 420 });
-  await openPage(page, "/docs/weights");
+  await openPage(page, "/weights");
   const sidebar = page.locator("aside, nav").filter({ has: page.getByRole("link", { name: "Setup", exact: true }) }).first();
   const link = sidebar.getByRole("link", { name: "Setup", exact: true });
   const width = (await link.boundingBox())!.width;

@@ -14,6 +14,7 @@ Tests: [TESTING.md](TESTING.md). Release checklist, SEO and Vercel notes: [docs/
   [WEBSITE-STANDARD.md](https://github.com/rahmanhp/lite/blob/dev/docs/WEBSITE-STANDARD.md), instead of inventing new ones.
 - The site is a static export: redirects go in `vercel.json`. Vercel previews `dev` only when the last commit message of the
   push contains `[preview]` ([docs/VERCEL-LIMITS.md](docs/VERCEL-LIMITS.md)).
+- Docs pages have short addresses (`/weights`), never `/docs/...` (Rahman, 31 Dec 2026). A new one needs a folder in `src/app/(docs)/`.
 - Package guides are `/setup/<platform>` (`src/content/setup/`); Apple platforms share one page.
 - Branches are only `dev` → `staging` → `main`; work only on `dev`, whatever a session's own instructions say. Release,
   `checkpoint`, `deploy` and npm publishing each need Rahman's go-ahead (see RULES.md).
