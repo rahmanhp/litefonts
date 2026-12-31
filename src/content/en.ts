@@ -178,7 +178,7 @@ export const en = {
       lead: "The Lite sites share one set of tokens and one author. Use one of them, or all four.",
       here: "You’re here",
       lite: { title: "Lite Design System", text: "Tokens, accessible React components, blocks and Figma kits.", link: "Visit Lite Design System" },
-      icons: { title: "Lite Icons", text: "1,253 icons in Stroke, Solid and Twotone on a 24px grid.", link: "Visit Lite Icons" },
+      icons: { title: "Lite Icons", text: "1,293 icons in Stroke, Solid and Twotone on a 24px grid.", link: "Visit Lite Icons" },
       logos: { title: "Lite Logos", text: "2,516 brand logos as icons and wordmarks, in color or mono.", link: "Visit Lite Logos" },
       fonts: { title: "Lite Fonts", text: "Lite Sans, Lite Mono and Lite Serif as variable fonts.", host: "litefonts.vercel.app" },
     },
