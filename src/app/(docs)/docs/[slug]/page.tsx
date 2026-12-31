@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ContentPage } from "@/components/site/content-page";
-import { OWN_DOCS, getDocEntry } from "@/lib/nav";
+import { DOCS_PAGES, getDocEntry } from "@/lib/nav";
 import { pageMeta } from "@/lib/seo";
 
 type Params = { slug: string };
@@ -10,7 +10,7 @@ type Params = { slug: string };
 export const dynamicParams = false;
 
 export function generateStaticParams(): Params[] {
-  return OWN_DOCS.map((entry) => ({ slug: entry.page.slug }));
+  return DOCS_PAGES.map((entry) => ({ slug: entry.page.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {

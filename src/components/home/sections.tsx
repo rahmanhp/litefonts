@@ -8,7 +8,7 @@ import { en as copy } from "@/content/en";
 import { cn } from "@/lib/cn";
 import { FAMILIES, FAMILY_SLUGS, WEIGHTS } from "@/lib/fonts";
 import { zipHref } from "@/lib/downloads";
-import { DOCS_HOME, hrefOf } from "@/lib/nav";
+import { GET_STARTED, hrefOf } from "@/lib/nav";
 import { SITE } from "@/lib/site";
 import { ArrowLink, GUTTER, HomeSection, IconTile } from "./section";
 
@@ -225,7 +225,7 @@ export function CallToAction() {
           <NextLink href="/download" className="inline-flex h-11 items-center rounded-md bg-bg px-5 text-body font-medium text-fg transition-colors hover:bg-muted">
             {c.download}
           </NextLink>
-          <NextLink href={DOCS_HOME} className="rounded-sm text-body font-medium underline underline-offset-4">
+          <NextLink href={GET_STARTED.href} className="rounded-sm text-body font-medium underline underline-offset-4">
             {c.install}
           </NextLink>
         </div>

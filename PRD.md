@@ -54,7 +54,8 @@ and the build scripts are public to read, not open source.
   code or the page, open it in an AI app, or share it.
 - **Setup** (`/setup/<platform>`): one guide each for Web, Apple platforms, Android, Windows and React Native. The site
   remembers the platform a visitor picks.
-- **Docs** (`/docs/…`): getting started, Figma and desktop, weights, letter options, languages, mixing the families, credits, FAQ.
+- **Get Started** (`/get-started`), first in the header.
+- **Docs** (`/docs/…`): Figma and desktop, weights, letter options, languages, mixing the families, credits, FAQ.
 - **Download** (`/download`), Changelog, License, Terms of use, Privacy & cookies.
 - One sidebar for all of these, search with `⌘K` / `Ctrl K`, and a real 404. How the site looks and behaves follows the
   [website standard](https://github.com/rahmanhp/lite/blob/dev/docs/WEBSITE-STANDARD.md) of Lite.

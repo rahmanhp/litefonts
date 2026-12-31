@@ -33,9 +33,19 @@ test.describe("site shell", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Lite Mono" })).toBeVisible();
   });
 
+  test("the header starts with Get Started, which stands for the docs and setup pages too", async ({ page, isMobile }) => {
+    test.skip(isMobile, "up to 1024px the links are in the drawer");
+    const links = page.getByRole("navigation", { name: "Main" }).getByRole("link");
+    for (const path of ["/get-started", "/docs/weights", "/setup/web"]) {
+      await openPage(page, path);
+      await expect(links).toHaveText(["Get Started", "Sans", "Mono", "Serif", "License"]);
+      await expect(links.first()).toHaveAttribute("aria-current", "page");
+    }
+  });
+
   test("the favicon follows the site theme, picked or from the system", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
-    await openPage(page, "/docs/get-started");
+    await openPage(page, "/get-started");
     await expect.poll(() => activeIcon(page)).toEqual(["/favicon-dark.svg"]);
     await page.getByRole("button", { name: "Switch to light theme" }).first().click();
     await expect.poll(() => activeIcon(page)).toEqual(["/favicon-light.svg"]);
@@ -86,13 +96,13 @@ test.describe("site shell", () => {
     await openPage(page, "/docs/weights");
     if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
     const scope = isMobile ? page.getByRole("dialog") : page.getByRole("navigation", { name: "Docs" });
-    const arrow = scope.getByRole("button", { name: "Show Getting started" });
+    const arrow = scope.getByRole("button", { name: "Show Get Started" });
     await arrow.click();
     await expect(arrow).toHaveAttribute("aria-expanded", "true");
     await expect(page).toHaveURL(/\/docs\/weights$/);
     await expect(scope.getByRole("link", { name: "Figma and desktop", exact: true })).toBeVisible();
-    await scope.getByRole("link", { name: "Getting started", exact: true }).click();
-    await expect(page).toHaveURL(/\/docs\/get-started$/);
+    await scope.getByRole("link", { name: "Get Started", exact: true }).click();
+    await expect(page).toHaveURL(/\/get-started$/);
   });
 
   test("Home shows the four Lite sites in their order", async ({ page }) => {
@@ -101,7 +111,7 @@ test.describe("site shell", () => {
   });
 
   test("the sidebar finds a page and ends with the Lite ecosystem", async ({ page, isMobile }) => {
-    await openPage(page, "/docs/get-started");
+    await openPage(page, "/get-started");
     let scope = page.getByRole("navigation", { name: "Docs" });
     if (isMobile) {
       // Up to 1024px the sidebar is in the drawer.
@@ -116,14 +126,14 @@ test.describe("site shell", () => {
     }
     await scope.getByRole("searchbox", { name: "Find a page" }).fill("langu");
     await expect(scope.getByRole("link", { name: "Languages", exact: true })).toBeVisible();
-    await expect(scope.getByRole("link", { name: "Getting started", exact: true })).toHaveCount(0);
+    await expect(scope.getByRole("link", { name: "Get Started", exact: true })).toHaveCount(0);
     await scope.getByRole("searchbox", { name: "Find a page" }).fill("zzzz");
     await expect(scope.getByText("No pages match.")).toBeVisible();
   });
 
   test("a docs page links to Give feedback and Discussions on GitHub", async ({ page, isMobile }) => {
     test.skip(isMobile, "the links sit beside On this page above 1024px");
-    await openPage(page, "/docs/get-started");
+    await openPage(page, "/get-started");
     await expect(page.getByRole("link", { name: /^Give feedback/ })).toHaveAttribute("href", "https://github.com/rahmanhp/litefonts/issues/new/choose");
     await expect(page.getByRole("link", { name: /^Ask in Discussions/ })).toHaveAttribute("href", "https://github.com/rahmanhp/litefonts/discussions");
   });

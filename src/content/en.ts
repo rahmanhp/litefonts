@@ -16,7 +16,7 @@ export const en = {
   site: {
     skip: "Skip to content",
     mainNav: "Main",
-    nav: { sans: "Sans", mono: "Mono", serif: "Serif", docs: "Docs", license: "License" },
+    nav: { sans: "Sans", mono: "Mono", serif: "Serif", license: "License" },
     download: "Download",
     version: "Version",
     lastUpdated: (date: string, ago?: string | null) => (ago ? `Last updated ${date} · ${ago}` : `Last updated ${date}`),
@@ -40,7 +40,6 @@ export const en = {
     footer: {
       tagline: "Three variable fonts that line up. Part of the Lite Design System.",
       columns: { product: "Fonts", resources: "Resources", ecosystem: "Lite ecosystem", legal: "Legal" },
-      documentation: "Documentation",
       download: "Download",
       changelog: "Changelog",
       github: "GitHub",
@@ -133,7 +132,7 @@ export const en = {
     badge: { label: "Lite ecosystem", text: "Part of the Lite Design System" },
     title: ["Three fonts.", "One rhythm."],
     lead: "Lite Sans, Lite Mono and Lite Serif share one line box and nearly the same x-height, so interface text, code and reading text sit on one line without nudging.",
-    install: "Get started",
+    install: "Get Started",
     download: "Download fonts",
     stats: { families: "Families", styles: "Styles", weights: "Weights", characters: "Characters, up to" },
     tester: {

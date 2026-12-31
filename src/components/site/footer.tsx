@@ -1,7 +1,7 @@
 import NextLink from "@/components/site/link";
 import { en as copy } from "@/content/en";
 import { FAMILY_SLUGS } from "@/lib/fonts";
-import { DOCS_HOME, hrefOf } from "@/lib/nav";
+import { GET_STARTED, hrefOf } from "@/lib/nav";
 import { SITE } from "@/lib/site";
 import { SiteLogo } from "./site-logo";
 
@@ -19,7 +19,7 @@ function columns(): { title: string; links: FooterLink[] }[] {
     {
       title: t.columns.resources,
       links: [
-        { label: t.documentation, href: DOCS_HOME },
+        { label: GET_STARTED.page.label, href: GET_STARTED.href },
         { label: t.download, href: hrefOf("download", "page") },
         { label: t.changelog, href: hrefOf("changelog", "page") },
         { label: t.github, href: SITE.repo, external: true },

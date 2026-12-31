@@ -5,10 +5,10 @@ import { usePathname } from "next/navigation";
 
 export type MainNavLink = { label: string; href: string };
 
-/** The section a path belongs to: `/docs/weights` → `/docs`. The setup pages are part of the docs. */
+/** The section a path belongs to. The docs and the setup pages are part of Get Started. */
 export function sectionOf(pathname: string) {
   const section = `/${pathname.split("/")[1] ?? ""}`;
-  return section === "/setup" ? "/docs" : section;
+  return section === "/setup" || section === "/docs" ? "/get-started" : section;
 }
 
 /**
@@ -19,7 +19,7 @@ export function MainNav({ links, label }: { links: MainNavLink[]; label: string 
   const section = sectionOf(usePathname());
   return (
     <nav aria-label={label} className="hidden wide:block">
-      <ul className="flex items-center gap-7">
+      <ul className="flex items-center gap-4 whitespace-nowrap xl:gap-7">
         {links.map((link) => {
           const current = sectionOf(link.href) === section;
           return (

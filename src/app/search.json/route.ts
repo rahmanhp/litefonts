@@ -16,7 +16,7 @@ export function GET() {
     ...SETUP_ENTRIES.map((entry) => ({ label: entry.page.title!, trail: copy.docs.setup, href: entry.href, sections: getHeadings(entry.file) })),
     ...OWN_DOCS.map((entry) => ({
       label: entry.page.title ?? entry.page.label,
-      trail: `${copy.docs.docs} › ${entry.group}`,
+      trail: entry.page.lead ? copy.docs.docs : `${copy.docs.docs} › ${entry.group}`,
       href: entry.href,
       sections: getHeadings(entry.file),
     })),

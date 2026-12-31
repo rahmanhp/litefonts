@@ -9,6 +9,7 @@ How Lite Fonts is set up for search, and what to update when something changes. 
 | `/` | "Lite Fonts", "free variable fonts" |
 | `/sans`, `/mono`, `/serif` | The name of the family, "free interface font", "free code font", "free reading font" |
 | `/setup/<platform>` | How to use the fonts on the web, Apple platforms, Android, Windows and React Native |
+| `/get-started` | How to start with Lite Fonts |
 | `/docs/…` | Weights, letter options, languages, mixing fonts, credits, FAQ |
 | `/download` | "Download Lite Sans" and the other families |
 

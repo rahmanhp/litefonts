@@ -14,20 +14,20 @@ export type NavPage = {
   ready?: boolean;
   /** A page that lives outside `/docs` (such as Download or Lite Sans) but is listed in the sidebar. */
   href?: string;
-  /** The page of the group itself: in the sidebar the name of the group opens it. */
+  /** The page of the group itself, at `/<slug>`: in the sidebar the name of the group opens it. */
   lead?: boolean;
 };
 
 /** `slug` picks the icon of a group; an `open` group starts open on every page. */
 export type NavGroup = { slug: string; label: string; open?: boolean; pages: NavPage[] };
 
-/** Docs: `/docs/<slug>`, in sidebar order. `/docs` leads to the first one (`vercel.json`). The section of the picked platform (SETUP) sits after the fonts. */
+/** Docs: `/docs/<slug>`, in sidebar order. The first one is `/get-started`, where `/docs` leads (`vercel.json`). The section of the picked platform (SETUP) sits after the fonts. */
 export const DOCS: NavGroup[] = [
   {
     slug: "start",
-    label: "Getting started",
+    label: "Get Started",
     pages: [
-      { slug: "get-started", label: "Getting started", description: "Add Lite Sans, Lite Mono and Lite Serif to a website, an app or your computer.", ready: true, lead: true },
+      { slug: "get-started", label: "Get Started", title: "Get started with Lite Fonts", description: "Add Lite Sans, Lite Mono and Lite Serif to a website, an app or your computer.", ready: true, lead: true },
       { slug: "desktop", label: "Figma and desktop", title: "Using Figma and desktop apps", description: "Install the TTF files on your computer to use them in Figma, Office and other apps.", ready: true },
       { slug: "download", label: "Download", description: "", ready: true, href: "/download" },
     ],

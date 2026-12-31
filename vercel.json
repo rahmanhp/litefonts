@@ -9,7 +9,12 @@
   "redirects": [
     {
       "source": "/docs",
-      "destination": "/docs/get-started",
+      "destination": "/get-started",
+      "permanent": true
+    },
+    {
+      "source": "/docs/get-started",
+      "destination": "/get-started",
       "permanent": true
     },
     {

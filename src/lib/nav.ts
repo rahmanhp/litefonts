@@ -12,7 +12,7 @@ export type NavEntry = {
   group: string | null;
 };
 
-const docHrefOf = (page: NavPage) => page.href ?? `/docs/${page.slug}`;
+const docHrefOf = (page: NavPage) => page.href ?? (page.lead ? `/${page.slug}` : `/docs/${page.slug}`);
 
 /** Every ready docs page in sidebar order, links to other pages (Download, the fonts, Changelog) included. */
 export const DOC_ENTRIES: NavEntry[] = DOCS.flatMap((group) =>
@@ -42,8 +42,11 @@ export const PAGE_ENTRIES: NavEntry[] = PAGES.filter((page) => page.ready).map((
 /** Docs pages with their own MDX file (not the links to site pages such as the Changelog). */
 export const OWN_DOCS = DOC_ENTRIES.filter((entry) => !entry.page.href);
 
+/** The pages under `/docs`. */
+export const DOCS_PAGES = OWN_DOCS.filter((entry) => !entry.page.lead);
+
 export function getDocEntry(slug: string) {
-  return OWN_DOCS.find((entry) => entry.page.slug === slug) ?? null;
+  return DOCS_PAGES.find((entry) => entry.page.slug === slug) ?? null;
 }
 
 export function getSetupEntry(platform: string) {
@@ -78,8 +81,8 @@ export function hrefOf(slug: string | PlatformId, kind: "docs" | "page" = "docs"
   return list.find((entry) => entry.page.slug === slug)?.href ?? null;
 }
 
-/** Where "Docs" leads. */
-export const DOCS_HOME = OWN_DOCS[0]!.href;
+/** The first page of the docs, with a place of its own in the header. */
+export const GET_STARTED = OWN_DOCS.find((entry) => entry.page.lead)!;
 
 /** The sidebar: its groups with their pages. A group with a page of its own (`href`) has it on its name, not in the list. */
 export type SidebarItem = { label: string; href: string };

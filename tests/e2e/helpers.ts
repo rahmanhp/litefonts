@@ -7,7 +7,7 @@ export const ROUTES = [
   "/mono",
   "/serif",
   "/download",
-  "/docs/get-started",
+  "/get-started",
   "/docs/desktop",
   "/setup/web",
   "/setup/apple",
@@ -27,7 +27,7 @@ export const ROUTES = [
 ] as const;
 
 /** One route per kind of page: the ones the smoke set (`@smoke`) checks on every push to `dev`. */
-const SMOKE_ROUTES: readonly string[] = ["/", "/sans", "/serif", "/download", "/docs/get-started", "/setup/web"] satisfies (typeof ROUTES)[number][];
+const SMOKE_ROUTES: readonly string[] = ["/", "/sans", "/serif", "/download", "/get-started", "/setup/web"] satisfies (typeof ROUTES)[number][];
 
 /** Tags a per-route test as `@smoke` when its route is in the smoke set. */
 export const smokeTag = (path: string) => (SMOKE_ROUTES.includes(path) ? ["@smoke"] : []);

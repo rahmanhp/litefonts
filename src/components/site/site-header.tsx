@@ -3,7 +3,7 @@ import NextLink from "@/components/site/link";
 import { en as copy } from "@/content/en";
 import { FAMILY_SLUGS } from "@/lib/fonts";
 import { formatReleaseDate } from "@/lib/release";
-import { DOCS_HOME } from "@/lib/nav";
+import { GET_STARTED } from "@/lib/nav";
 import { SITE } from "@/lib/site";
 import { MainNav } from "./main-nav";
 import { SiteLogo } from "./site-logo";
@@ -15,8 +15,8 @@ import { VersionBadge } from "./version-badge";
 const t = copy.site;
 
 const LINKS = [
+  { label: GET_STARTED.page.label, href: GET_STARTED.href },
   ...FAMILY_SLUGS.map((slug) => ({ label: t.nav[slug], href: `/${slug}` })),
-  { label: t.nav.docs, href: DOCS_HOME },
   { label: t.nav.license, href: "/license" },
 ];
 
