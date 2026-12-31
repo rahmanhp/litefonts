@@ -27,6 +27,22 @@ test("the preview has a theme and devices of its own", { tag: "@smoke" }, async 
   await expect(preview.getByRole("group", { name: "Device" })).toHaveCount(0);
 });
 
+test("the explanation at the bottom of the preview is not cut off", async ({ page, isMobile }) => {
+  test.skip(isMobile, "On a touch screen the legend under the preview explains the parts.");
+  await openPage(page, "/serif");
+  // Scrolled so far that there is no room above the quote, the last part of the preview.
+  await page.locator("[data-part=quote]").evaluate((node) => window.scrollBy({ top: node.getBoundingClientRect().top - 120, behavior: "instant" }));
+  await page.locator("[data-part=quote]").hover();
+  const tip = page.locator('[data-slot="preview-tip"]');
+  await expect(tip).toContainText("Quote");
+  const whole = await tip.evaluate((node: HTMLElement) => {
+    node.style.pointerEvents = "auto";
+    const { left, bottom } = node.getBoundingClientRect();
+    return node.contains(document.elementFromPoint(left + 8, bottom - 4));
+  });
+  expect(whole).toBe(true);
+});
+
 test("the buttons copy the prompt, the code and the page for the picked platform", async ({ page }) => {
   await page.context().addCookies([{ name: "liteds-platform", value: "apple", url: "http://localhost:3100" }]);
   await openPage(page, "/mono");

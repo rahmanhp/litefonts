@@ -8,6 +8,11 @@
   "ignoreCommand": "case \"$VERCEL_ENV:$VERCEL_GIT_COMMIT_REF:$VERCEL_GIT_COMMIT_MESSAGE\" in production:*|preview:staging:*|*\"[preview]\"*) exit 1;; esac",
   "redirects": [
     {
+      "source": "/docs",
+      "destination": "/docs/get-started",
+      "permanent": true
+    },
+    {
       "source": "/setup",
       "destination": "/setup/:platform",
       "permanent": false,

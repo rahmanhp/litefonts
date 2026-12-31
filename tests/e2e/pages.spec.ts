@@ -94,8 +94,9 @@ test.describe("header", () => {
   });
 });
 
-test("the guides of earlier versions lead to the setup pages", async ({ page }) => {
+test("addresses of earlier versions lead to their new page", async ({ page }) => {
   for (const [from, to] of [
+    ["", "/docs/get-started"],
     ["css", "/setup/web"],
     ["web", "/setup/web"],
     ["react", "/setup/web#nextjs-and-react"],
@@ -105,7 +106,7 @@ test("the guides of earlier versions lead to the setup pages", async ({ page }) 
     ["windows", "/setup/windows"],
     ["react-native", "/setup/react-native"],
   ] as const) {
-    await openPage(page, `/docs/${from}`);
+    await openPage(page, `/docs/${from}`.replace(/\/$/, ""));
     await expect(page).toHaveURL(new RegExp(`${to}$`));
     const id = to.split("#")[1];
     if (id) await expect(page.locator(`#${id}`)).toBeInViewport();

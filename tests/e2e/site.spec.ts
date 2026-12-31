@@ -35,7 +35,7 @@ test.describe("site shell", () => {
 
   test("the favicon follows the site theme, picked or from the system", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
-    await openPage(page, "/docs");
+    await openPage(page, "/docs/get-started");
     await expect.poll(() => activeIcon(page)).toEqual(["/favicon-dark.svg"]);
     await page.getByRole("button", { name: "Switch to light theme" }).first().click();
     await expect.poll(() => activeIcon(page)).toEqual(["/favicon-light.svg"]);
@@ -82,8 +82,26 @@ test.describe("site shell", () => {
     await expectDefault(await openSidebar());
   });
 
+  test("the name of a section with its own page opens it, and the arrow beside it the list", async ({ page, isMobile }) => {
+    await openPage(page, "/docs/weights");
+    if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+    const scope = isMobile ? page.getByRole("dialog") : page.getByRole("navigation", { name: "Docs" });
+    const arrow = scope.getByRole("button", { name: "Show Getting started" });
+    await arrow.click();
+    await expect(arrow).toHaveAttribute("aria-expanded", "true");
+    await expect(page).toHaveURL(/\/docs\/weights$/);
+    await expect(scope.getByRole("link", { name: "Figma and desktop", exact: true })).toBeVisible();
+    await scope.getByRole("link", { name: "Getting started", exact: true }).click();
+    await expect(page).toHaveURL(/\/docs\/get-started$/);
+  });
+
+  test("Home shows the four Lite sites in their order", async ({ page }) => {
+    await openPage(page, "/");
+    await expect(page.getByRole("region", { name: "Made to work with the rest of Lite." }).getByRole("heading", { level: 3 })).toHaveText(["Lite Design System", "Lite Fonts", "Lite Icons", "Lite Logos"]);
+  });
+
   test("the sidebar finds a page and ends with the Lite ecosystem", async ({ page, isMobile }) => {
-    await openPage(page, "/docs");
+    await openPage(page, "/docs/get-started");
     let scope = page.getByRole("navigation", { name: "Docs" });
     if (isMobile) {
       // Up to 1024px the sidebar is in the drawer.
@@ -98,14 +116,14 @@ test.describe("site shell", () => {
     }
     await scope.getByRole("searchbox", { name: "Find a page" }).fill("langu");
     await expect(scope.getByRole("link", { name: "Languages", exact: true })).toBeVisible();
-    await expect(scope.getByRole("link", { name: "Overview", exact: true })).toHaveCount(0);
+    await expect(scope.getByRole("link", { name: "Getting started", exact: true })).toHaveCount(0);
     await scope.getByRole("searchbox", { name: "Find a page" }).fill("zzzz");
     await expect(scope.getByText("No pages match.")).toBeVisible();
   });
 
   test("a docs page links to Give feedback and Discussions on GitHub", async ({ page, isMobile }) => {
     test.skip(isMobile, "the links sit beside On this page above 1024px");
-    await openPage(page, "/docs");
+    await openPage(page, "/docs/get-started");
     await expect(page.getByRole("link", { name: /^Give feedback/ })).toHaveAttribute("href", "https://github.com/rahmanhp/litefonts/issues/new/choose");
     await expect(page.getByRole("link", { name: /^Ask in Discussions/ })).toHaveAttribute("href", "https://github.com/rahmanhp/litefonts/discussions");
   });

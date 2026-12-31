@@ -24,8 +24,11 @@ const CURRENT = "aria-[current=page]:bg-primary-subtle aria-[current=page]:text-
 const SECTION = cn(ROW, "pl-3 font-medium text-fg");
 const ITEM = cn(ROW, "pr-3 pl-10 text-fg-muted hover:text-fg");
 
-/** A section with its icon: a row that opens and closes what is inside. */
-function Section({ slug, label, startsOpen, holdsCurrent = false, forceOpen, children }: { slug: string; label: string; startsOpen?: boolean; holdsCurrent?: boolean; forceOpen: boolean; children: ReactNode }) {
+/**
+ * A section with its icon. When it has a page of its own the name opens that page and the arrow shows what is inside;
+ * otherwise the whole row does.
+ */
+function Section({ slug, label, href, startsOpen, holdsCurrent = false, forceOpen, children }: { slug: string; label: string; href?: string; startsOpen?: boolean; holdsCurrent?: boolean; forceOpen: boolean; children: ReactNode }) {
   const id = useId();
   const pathname = usePathname();
   const [open, setOpen] = useState(startsOpen || holdsCurrent);
@@ -39,22 +42,44 @@ function Section({ slug, label, startsOpen, holdsCurrent = false, forceOpen, chi
   }
   const expanded = forceOpen || open;
   const Chevron = expanded ? ChevronDownStrokeIcon : ChevronRightStrokeIcon;
+  const active = href === pathname;
+  const toggle = {
+    type: "button",
+    "aria-expanded": expanded,
+    "aria-controls": id,
+    onClick: () => {
+      setMoves(true);
+      setOpen(!expanded);
+    },
+  } as const;
+  const name = (
+    <>
+      <NavIcon slug={slug} className="size-4 shrink-0" />
+      <span className="flex-1">{label}</span>
+    </>
+  );
   return (
     <li>
-      <button
-        type="button"
-        aria-expanded={expanded}
-        aria-controls={id}
-        onClick={() => {
-          setMoves(true);
-          setOpen(!expanded);
-        }}
-        className={cn(SECTION, "w-full cursor-pointer pr-2.5 text-left")}
-      >
-        <NavIcon slug={slug} className="size-4 shrink-0" />
-        <span className="flex-1">{label}</span>
-        <Chevron aria-hidden="true" className="size-4 shrink-0 text-fg-muted" />
-      </button>
+      {href ? (
+        // The 2px between the name and the arrow show that they are two buttons, each with its own hover.
+        <div className="flex items-stretch gap-0.5">
+          <NextLink href={href} aria-current={active ? "page" : undefined} className={cn(SECTION, "min-w-0 flex-1 rounded-r-none pr-2", CURRENT)}>
+            {name}
+          </NextLink>
+          <button
+            {...toggle}
+            aria-label={t.show(label)}
+            className={cn("inline-flex w-9 shrink-0 cursor-pointer items-center justify-center rounded-r-md transition-colors", active ? "bg-primary-subtle text-link hover:text-fg" : "text-fg-muted hover:bg-muted hover:text-fg")}
+          >
+            <Chevron aria-hidden="true" className="size-4" />
+          </button>
+        </div>
+      ) : (
+        <button {...toggle} className={cn(SECTION, "w-full cursor-pointer pr-2.5 text-left")}>
+          {name}
+          <Chevron aria-hidden="true" className="size-4 shrink-0 text-fg-muted" />
+        </button>
+      )}
       <Collapse id={id} open={expanded} moves={moves && !forceOpen}>
         <ul className="mt-0.5 flex flex-col gap-0.5">{children}</ul>
       </Collapse>
@@ -86,7 +111,7 @@ export function DocsSidebar({ className }: { className?: string }) {
   const empty = before.length + after.length + ecosystem.length === 0 && !showSetup;
 
   const section = (group: SidebarGroup) => (
-    <Section key={group.slug} slug={group.slug} label={group.label} startsOpen={group.open} holdsCurrent={group.items.some((item) => item.href === pathname)} forceOpen={q.length > 0}>
+    <Section key={group.slug} slug={group.slug} label={group.label} href={group.href} startsOpen={group.open} holdsCurrent={group.href === pathname || group.items.some((item) => item.href === pathname)} forceOpen={q.length > 0}>
       {group.items.map((item) => (
         <li key={item.href}>
           <NextLink href={item.href} aria-current={item.href === pathname ? "page" : undefined} className={cn(ITEM, CURRENT)}>

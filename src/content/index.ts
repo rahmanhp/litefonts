@@ -5,7 +5,7 @@ import type { MDXContent } from "mdx/types";
  * its own chunk; a unit test checks that this list, `ready` in nav.ts and the files on disk always agree.
  */
 export const CONTENT: Record<string, () => Promise<{ default: MDXContent }>> = {
-  "docs/overview": () => import("./docs/overview.mdx"),
+  "docs/get-started": () => import("./docs/get-started.mdx"),
   "setup/web": () => import("./setup/web.mdx"),
   "docs/desktop": () => import("./docs/desktop.mdx"),
   "setup/apple": () => import("./setup/apple.mdx"),

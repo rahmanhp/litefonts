@@ -11,10 +11,10 @@ async function pickInSidebar(page: Page, isMobile: boolean, name: string) {
 test("the picked platform is remembered on every page and opens /setup", { tag: "@smoke" }, async ({ page, isMobile }) => {
   await page.goto("/setup");
   await expect(page).toHaveURL(/\/setup\/web$/);
-  await openPage(page, "/docs");
+  await openPage(page, "/docs/get-started");
   await pickInSidebar(page, isMobile, "Android");
   // A page that is the same for every platform stays; only Setup follows.
-  await expect(page).toHaveURL(/\/docs$/);
+  await expect(page).toHaveURL(/\/docs\/get-started$/);
   await openPage(page, "/serif");
   await expect(page.getByRole("region", { name: "Install" })).toContainText("LiteFonts.Serif");
   await expect(page.getByRole("link", { name: /^Next/ })).toHaveAttribute("href", "/setup/android");

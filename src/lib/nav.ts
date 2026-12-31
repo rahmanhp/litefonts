@@ -12,13 +12,13 @@ export type NavEntry = {
   group: string | null;
 };
 
-const docHrefOf = (page: NavPage) => page.href ?? (page.slug ? `/docs/${page.slug}` : "/docs");
+const docHrefOf = (page: NavPage) => page.href ?? `/docs/${page.slug}`;
 
 /** Every ready docs page in sidebar order, links to other pages (Download, the fonts, Changelog) included. */
 export const DOC_ENTRIES: NavEntry[] = DOCS.flatMap((group) =>
   group.pages
     .filter((page) => page.ready)
-    .map((page) => ({ kind: "docs" as const, file: `docs/${page.slug || "overview"}`, href: docHrefOf(page), page, group: group.label })),
+    .map((page) => ({ kind: "docs" as const, file: `docs/${page.slug}`, href: docHrefOf(page), page, group: group.label })),
 );
 
 /** The setup page of each platform. */
@@ -78,13 +78,17 @@ export function hrefOf(slug: string | PlatformId, kind: "docs" | "page" = "docs"
   return list.find((entry) => entry.page.slug === slug)?.href ?? null;
 }
 
-/** The sidebar: its groups, and which ones sit above the section of the picked platform. */
+/** Where "Docs" leads. */
+export const DOCS_HOME = OWN_DOCS[0]!.href;
+
+/** The sidebar: its groups with their pages. A group with a page of its own (`href`) has it on its name, not in the list. */
 export type SidebarItem = { label: string; href: string };
-export type SidebarGroup = { slug: string; label: string; open?: boolean; items: SidebarItem[] };
+export type SidebarGroup = { slug: string; label: string; open?: boolean; href?: string; items: SidebarItem[] };
 
 export const SIDEBAR: SidebarGroup[] = DOCS.map(({ slug, label, open, pages }) => ({
   slug,
   label,
   open,
-  items: pages.filter((page) => page.ready).map((page) => ({ label: page.label, href: docHrefOf(page) })),
+  href: pages.filter((page) => page.ready && page.lead).map(docHrefOf)[0],
+  items: pages.filter((page) => page.ready && !page.lead).map((page) => ({ label: page.label, href: docHrefOf(page) })),
 })).filter((group) => group.items.length > 0);

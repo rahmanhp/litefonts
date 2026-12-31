@@ -33,7 +33,7 @@ export const en = {
       close: "Close",
       fonts: "Fonts",
     },
-    findPage: { placeholder: "Find a page", label: "Find a page", empty: "No pages match." },
+    findPage: { placeholder: "Find a page", label: "Find a page", empty: "No pages match.", show: (section: string) => `Show ${section}` },
     theme: { toLight: "Switch to light theme", toDark: "Switch to dark theme" },
     menu: { open: "Open menu", close: "Close menu", title: "Menu" },
     keys: { mac: "⌘", ctrl: "Ctrl" },

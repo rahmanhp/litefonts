@@ -42,7 +42,7 @@ test("the sidebar shows its bar under the pointer and keeps its width", async ({
 });
 
 test("dragging a bar in a dialog does not close it", async ({ page }) => {
-  await openPage(page, "/docs");
+  await openPage(page, "/docs/get-started");
   await page.setViewportSize({ width: 1440, height: 500 });
   await page.keyboard.press("ControlOrMeta+k");
   const dialog = page.getByRole("dialog");

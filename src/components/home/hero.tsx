@@ -5,6 +5,7 @@ import { en as copy } from "@/content/en";
 import { cn } from "@/lib/cn";
 import { FAMILIES, FAMILY_SLUGS, WEIGHTS, styleCount } from "@/lib/fonts";
 import { characterCount } from "@/lib/glyphs";
+import { DOCS_HOME } from "@/lib/nav";
 import { SITE } from "@/lib/site";
 import { GUTTER } from "./section";
 
@@ -50,7 +51,7 @@ export function Hero() {
             </NextLink>
           </Button>
           <Button asChild size="lg" variant="secondary">
-            <NextLink href="/docs">{t.install}</NextLink>
+            <NextLink href={DOCS_HOME}>{t.install}</NextLink>
           </Button>
         </div>
       </div>

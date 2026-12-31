@@ -8,7 +8,7 @@ import { en as copy } from "@/content/en";
 import { cn } from "@/lib/cn";
 import { FAMILIES, FAMILY_SLUGS, WEIGHTS } from "@/lib/fonts";
 import { zipHref } from "@/lib/downloads";
-import { hrefOf } from "@/lib/nav";
+import { DOCS_HOME, hrefOf } from "@/lib/nav";
 import { SITE } from "@/lib/site";
 import { ArrowLink, GUTTER, HomeSection, IconTile } from "./section";
 
@@ -151,27 +151,31 @@ export function Use() {
   );
 }
 
-/** Lite, Lite Icons, Lite Logos and Lite Fonts ("You’re here"). */
+function SiteCard({ title, text, link, href, icon }: { title: string; text: string; link: string; href: string; icon: ReactNode }) {
+  return (
+    <div className={CARD}>
+      <IconTile className="size-10 border-0 bg-primary text-primary-fg">{icon}</IconTile>
+      <h3 className="mt-3 text-h5 font-semibold text-fg">{title}</h3>
+      <p className="text-small text-fg-muted">{text}</p>
+      <ArrowLink href={href} external className="mt-auto pt-4 text-small">
+        {link}
+      </ArrowLink>
+    </div>
+  );
+}
+
+/** The four Lite sites in their fixed order; Lite Fonts has "You’re here". */
 export function Ecosystem() {
   const e = t.ecosystem;
+  const lite = { ...e.lite, icon: <CubeStrokeIcon />, href: SITE.ecosystem.lite };
   const others = [
-    { ...e.lite, icon: <CubeStrokeIcon />, href: SITE.ecosystem.lite },
     { ...e.icons, icon: <StarStrokeIcon />, href: SITE.ecosystem.liteIcons },
     { ...e.logos, icon: <GridFourStrokeIcon />, href: SITE.ecosystem.liteLogos },
   ];
   return (
     <HomeSection id="ecosystem" eyebrow={e.eyebrow} title={e.title} lead={e.lead}>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {others.map((item) => (
-          <div key={item.title} className={CARD}>
-            <IconTile className="size-10 border-0 bg-primary text-primary-fg">{item.icon}</IconTile>
-            <h3 className="mt-3 text-h5 font-semibold text-fg">{item.title}</h3>
-            <p className="text-small text-fg-muted">{item.text}</p>
-            <ArrowLink href={item.href} external className="mt-auto pt-4 text-small">
-              {item.link}
-            </ArrowLink>
-          </div>
-        ))}
+        <SiteCard {...lite} />
         <div className="flex flex-col gap-3 rounded-xl border border-link bg-primary-subtle p-6">
           <div className="flex items-start justify-between">
             <IconTile className="size-10 border-0 bg-primary text-primary-fg">
@@ -185,6 +189,9 @@ export function Ecosystem() {
           <p className="text-small text-fg-muted">{e.fonts.text}</p>
           <p className="mt-auto pt-4 text-small text-fg-muted">{e.fonts.host}</p>
         </div>
+        {others.map((item) => (
+          <SiteCard key={item.title} {...item} />
+        ))}
       </div>
     </HomeSection>
   );
@@ -218,7 +225,7 @@ export function CallToAction() {
           <NextLink href="/download" className="inline-flex h-11 items-center rounded-md bg-bg px-5 text-body font-medium text-fg transition-colors hover:bg-muted">
             {c.download}
           </NextLink>
-          <NextLink href="/docs" className="rounded-sm text-body font-medium underline underline-offset-4">
+          <NextLink href={DOCS_HOME} className="rounded-sm text-body font-medium underline underline-offset-4">
             {c.install}
           </NextLink>
         </div>
