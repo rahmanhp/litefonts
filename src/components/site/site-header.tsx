@@ -22,8 +22,8 @@ const LINKS = [
 
 /**
  * Figma `Site / Header`: a 64px sticky bar on `material/bar` with the bar blur and a `line` bottom border. The logo
- * and its version chip show on every width. Above 1024px the bar also has the section links (the current one
- * Semibold), search, theme and the Download button; up to 1024px the sidebar is in the menu drawer.
+ * and its version chip show on every width. Above 1024px the bar also has search, theme and the Download button,
+ * and on Home the links to the main pages; up to 1024px the sidebar is in the menu drawer.
  */
 export function SiteHeader() {
   return (

@@ -33,13 +33,25 @@ test.describe("site shell", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Lite Mono" })).toBeVisible();
   });
 
-  test("the header starts with Get Started, which stands for the docs and setup pages too", async ({ page, isMobile }) => {
+  test("the header has page links on Home only", async ({ page, isMobile }) => {
     test.skip(isMobile, "up to 1024px the links are in the drawer");
     const links = page.getByRole("navigation", { name: "Main" }).getByRole("link");
-    for (const path of ["/get-started", "/weights", "/setup/web"]) {
+    await openPage(page, "/");
+    await expect(links).toHaveText(["Get Started", "Sans", "Mono", "Serif", "License"]);
+    for (const path of ["/get-started", "/sans", "/setup/web", "/license"]) {
       await openPage(page, path);
-      await expect(links).toHaveText(["Get Started", "Sans", "Mono", "Serif", "License"]);
-      await expect(links.first()).toHaveAttribute("aria-current", "page");
+      await expect(links).toHaveCount(0);
+    }
+  });
+
+  test("the sidebar leads to every page of the old header menu, also from the menu on Home", async ({ page, isMobile }) => {
+    await openPage(page, isMobile ? "/" : "/sans");
+    if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+    const scope = isMobile ? page.getByRole("dialog") : page.getByRole("navigation", { name: "Docs", exact: true });
+    await scope.getByRole("button", { name: "More", exact: true }).click();
+    for (const [name, href] of [["Get Started", "/get-started"], ["Lite Sans", "/sans"], ["Lite Mono", "/mono"], ["Lite Serif", "/serif"], ["License", "/license"]]) {
+      await expect(scope.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
+      await expect(page.locator(`footer[data-site-footer] a[href="${href}"]`)).toHaveCount(1);
     }
   });
 
