@@ -6,7 +6,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { Callout } from "@/components/docs/callout";
 import { CardGrid, DocCard } from "@/components/docs/cards";
 import { DocCode } from "@/components/docs/code";
-import { FeatureList, FontSample, LanguageSamples, WeightList } from "@/components/fonts/samples";
+import { FamilyCards, FeatureList, FontSample, LanguageSamples, WeightList } from "@/components/fonts/samples";
 import { Release } from "@/components/docs/release";
 import { en as copy } from "@/content/en";
 import { cn } from "@/lib/cn";
@@ -115,6 +115,7 @@ const components: MDXComponents = {
   DocCard,
   Release,
   Kbd,
+  FamilyCards,
   FeatureList,
   FontSample,
   LanguageSamples,

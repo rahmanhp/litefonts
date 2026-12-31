@@ -21,38 +21,86 @@ test.describe("site shell", () => {
     await expect(page).toHaveURL(/\/serif$/);
   });
 
-  test("the header leads to every font", { tag: "@smoke" }, async ({ page, isMobile }) => {
+  test("the menu leads to every section", { tag: "@smoke" }, async ({ page, isMobile }) => {
     await openPage(page, "/");
-    if (isMobile) {
-      await page.getByRole("button", { name: "Open menu" }).click();
-      await page.getByRole("dialog").getByRole("link", { name: "Lite Mono", exact: true }).click();
-    } else {
-      await page.getByRole("banner").getByRole("link", { name: "Mono", exact: true }).click();
-    }
+    if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
+    const scope = isMobile ? page.getByRole("dialog") : page.getByRole("banner");
+    await scope.getByRole("link", { name: "Fonts", exact: true }).click();
+    await expect(page).toHaveURL(/\/fonts$/);
+    await page.locator("main").getByRole("link", { name: "See Lite Mono" }).click();
     await expect(page).toHaveURL(/\/mono$/);
     await expect(page.getByRole("heading", { level: 1, name: "Lite Mono" })).toBeVisible();
   });
 
-  test("the header has page links on Home only", async ({ page, isMobile }) => {
-    test.skip(isMobile, "up to 1024px the links are in the drawer");
-    const links = page.getByRole("navigation", { name: "Main" }).getByRole("link");
-    await openPage(page, "/");
-    await expect(links).toHaveText(["Get Started", "Sans", "Mono", "Serif", "License"]);
-    for (const path of ["/get-started", "/sans", "/setup/web", "/license"]) {
+  test("the header has the same sections on every page and marks the current one", async ({ page, isMobile }) => {
+    test.skip(isMobile, "up to 1024px the sections are in the drawer");
+    const nav = page.getByRole("navigation", { name: "Main", exact: true });
+    for (const [path, current] of Object.entries({ "/": [], "/download": ["Get Started"], "/sans": ["Fonts"], "/weights": ["Typography"], "/changelog": ["Resources"], "/legal/license": [], "/setup/web": [] })) {
       await openPage(page, path);
-      await expect(links).toHaveCount(0);
+      await expect(nav.getByRole("link")).toHaveText(["Get Started", "Fonts", "Typography", "Resources"]);
+      await expect(nav.locator("[aria-current]"), path).toHaveText(current);
     }
   });
 
-  test("the sidebar leads to every page of the old header menu, also from the menu on Home", async ({ page, isMobile }) => {
-    await openPage(page, isMobile ? "/" : "/sans");
+  test("the header fits from laptop to desktop widths", { tag: "@smoke" }, async ({ page, isMobile }) => {
+    test.skip(isMobile, "the desktop project sets the widths");
+    await openPage(page, "/weights");
+    for (const width of [1025, 1080, 1279, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `${width}px`).toBeLessThanOrEqual(0);
+      const [nav, search] = await Promise.all([page.getByRole("navigation", { name: "Main", exact: true }).boundingBox(), page.getByRole("button", { name: "Search docs" }).boundingBox()]);
+      expect(nav!.x + nav!.width, `${width}px`).toBeLessThan(search!.x);
+    }
+  });
+
+  test("a breadcrumb leads to the page of the section", async ({ page }) => {
+    for (const [path, name, href] of [["/sans", "Fonts", "/fonts"], ["/weights", "Typography", "/typography"], ["/faq", "Resources", "/resources"], ["/download", "Get Started", "/get-started"], ["/legal/privacy", "Legal", "/legal"]]) {
+      await openPage(page, path);
+      await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link")).toHaveText(["Home", name]);
+      await page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name }).click();
+      await expect(page).toHaveURL(href);
+    }
+  });
+
+  test("Support and Legal are in the sidebar and the footer", async ({ page, isMobile }) => {
+    await openPage(page, "/support");
+    for (const href of ["/support", "/legal/license", "/legal/terms", "/legal/privacy"]) await expect(page.locator(`footer[data-site-footer] a[href="${href}"]`)).toHaveCount(1);
+    await expect(page.locator("main").getByRole("link", { name: /^Support with PayPal/ })).toHaveAttribute("href", "https://paypal.me/rahmanhape");
     if (isMobile) await page.getByRole("button", { name: "Open menu" }).click();
     const scope = isMobile ? page.getByRole("dialog") : page.getByRole("navigation", { name: "Docs", exact: true });
-    await scope.getByRole("button", { name: "More", exact: true }).click();
-    for (const [name, href] of [["Get Started", "/get-started"], ["Lite Sans", "/sans"], ["Lite Mono", "/mono"], ["Lite Serif", "/serif"], ["License", "/license"]]) {
-      await expect(scope.getByRole("link", { name, exact: true })).toHaveAttribute("href", href);
-      await expect(page.locator(`footer[data-site-footer] a[href="${href}"]`)).toHaveCount(1);
+    await expect(scope.getByRole("link", { name: "Support", exact: true })).toHaveAttribute("aria-current", "page");
+    await scope.getByRole("link", { name: "Legal", exact: true }).click();
+    await expect(page).toHaveURL("/legal");
+  });
+
+  test("a touch never focuses the field of the search or the menu by itself", { tag: "@smoke" }, async ({ browser, isMobile }) => {
+    test.skip(isMobile, "it makes its own touch screen");
+    const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 800 } });
+    const page = await context.newPage();
+    // Some phones say that they have a mouse.
+    await page.addInitScript(() => {
+      const real = window.matchMedia.bind(window);
+      window.matchMedia = (query) => real(query.includes("pointer: fine") ? "all" : query);
+    });
+    await openPage(page, "/get-started");
+    await expect(page.locator("html")).toHaveAttribute("data-kbd", /^(mac|ctrl)$/);
+    for (const [button, dialog, field] of [["Search docs", "Search", "combobox"], ["Open menu", "Menu", "searchbox"]] as const) {
+      await page.getByRole("button", { name: button }).tap();
+      const open = page.getByRole("dialog", { name: dialog });
+      await expect(open).toBeFocused();
+      await open.getByRole(field).first().tap();
+      await expect(open.getByRole(field).first()).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(open).toBeHidden();
     }
+    await context.close();
+  });
+
+  test("with a mouse the search is ready to type in", async ({ page, isMobile }) => {
+    test.skip(isMobile, "for a computer");
+    await openPage(page, "/get-started");
+    await page.getByRole("button", { name: "Search docs" }).click();
+    await expect(page.getByRole("dialog", { name: "Search" }).getByRole("combobox")).toBeFocused();
   });
 
   test("the favicon follows the site theme, picked or from the system", async ({ page }) => {
@@ -87,7 +135,8 @@ test.describe("site shell", () => {
       return page.getByRole("dialog");
     };
     const expectDefault = async (scope: Awaited<ReturnType<typeof openSidebar>>) => {
-      await expect(scope.getByRole("button", { expanded: true })).toHaveText(["Fonts", "Typography"]);
+      await expect(scope.getByRole("button", { expanded: true })).toHaveCount(2);
+      for (const name of ["Show Fonts", "Show Typography"]) await expect(scope.getByRole("button", { name })).toHaveAttribute("aria-expanded", "true");
       await expect(scope.getByRole("link", { name: "Weights and italics", exact: true })).toHaveAttribute("aria-current", "page");
       await expect(scope.getByRole("link", { name: "FAQ", exact: true })).toHaveCount(0);
     };
@@ -96,8 +145,8 @@ test.describe("site shell", () => {
     await expectDefault(scope);
 
     // Sections open and close by hand, and a reload goes back to the default.
-    await scope.getByRole("button", { name: "More", exact: true }).click();
-    await scope.getByRole("button", { name: "Typography", exact: true }).click();
+    await scope.getByRole("button", { name: "Show Resources" }).click();
+    await scope.getByRole("button", { name: "Show Typography" }).click();
     await expect(scope.getByRole("link", { name: "FAQ", exact: true })).toBeVisible();
     await expect(scope.getByRole("link", { name: "Weights and italics", exact: true })).toHaveCount(0);
     await page.reload();

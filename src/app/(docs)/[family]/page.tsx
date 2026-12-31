@@ -23,6 +23,7 @@ import { zipHref } from "@/lib/downloads";
 import { type Snippet, installSnippet, previewSnippet, promptFor, usageSnippet } from "@/lib/font-code";
 import { FAMILIES, FAMILY_SLUGS, type FamilySlug, WEIGHTS, styleCount } from "@/lib/fonts";
 import { characterCount, getFace, getNames } from "@/lib/glyphs";
+import { FONTS } from "@/lib/nav";
 import { PLATFORMS, type PlatformId } from "@/lib/platforms";
 import { pageSocial } from "@/lib/seo";
 
@@ -89,6 +90,7 @@ export default async function FamilyPage({ params }: { params: Promise<Params> }
     <PageShell
       href={`/${slug}`}
       title={name}
+      crumbs={[FONTS]}
       titleClass={className}
       description={text.description}
       headings={SECTIONS}

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "@/content";
 import { FAMILY_SLUGS } from "@/lib/fonts";
 import { PLATFORMS } from "@/lib/platforms";
-import { OWN_DOCS, PAGE_ENTRIES, SETUP_ENTRIES, SIDEBAR, getPager } from "@/lib/nav";
+import { OWN_DOCS, PAGE_ENTRIES, SETUP_ENTRIES, SIDEBAR, getDocEntry, getPager, hrefOf } from "@/lib/nav";
 
 /** Pages written in TSX rather than MDX (their own route file). */
 const TSX_PAGES = new Set(["pages/download"]);
@@ -38,11 +38,16 @@ describe("content and nav", () => {
 
   it("links only ready pages from the sidebar and the pager", () => {
     const ready = new Set([...PAGES.map((entry) => entry.href), ...FAMILY_SLUGS.map((slug) => `/${slug}`)]);
-    for (const group of SIDEBAR) for (const item of group.items) expect(ready, item.href).toContain(item.href);
+    for (const group of SIDEBAR) for (const item of [group, ...group.items]) expect(ready, item.href).toContain(item.href);
     for (const entry of PAGES) {
       const { prev, next } = getPager(entry.href);
       for (const link of [prev, next]) if (link) expect(ready, link.href).toContain(link.href);
     }
+  });
+
+  it("has a page for every section, and a section for every page but setup", () => {
+    for (const group of SIDEBAR) expect(getDocEntry(group.slug === "start" ? "get-started" : group.slug)?.href, group.label).toBe(group.href);
+    for (const entry of PAGES) if (entry.kind !== "setup") expect(entry.group, entry.href).not.toBeNull();
   });
 
   it("links from the text only to pages that exist", () => {
@@ -50,6 +55,7 @@ describe("content and nav", () => {
     for (const file of onDisk) {
       const text = fs.readFileSync(`src/content/${file}.mdx`, "utf8");
       for (const [, href] of text.matchAll(/\]\((\/[^)#]*)/g)) expect(pages, `${file}: ${href}`).toContain(href);
+      for (const [, slug] of text.matchAll(/ to="([^"]+)"/g)) expect(hrefOf(slug!), `${file}: ${slug}`).not.toBeNull();
     }
   });
 
@@ -61,7 +67,7 @@ describe("content and nav", () => {
     expect(getPager("/serif").next?.href).toBe("/setup/web");
     for (const entry of SETUP_ENTRIES) {
       const { prev, next } = getPager(entry.href);
-      expect([prev?.href, next?.href]).toEqual(["/serif", "/weights"]);
+      expect([prev?.href, next?.href]).toEqual(["/serif", "/typography"]);
     }
   });
 });

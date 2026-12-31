@@ -1,7 +1,6 @@
 import NextLink from "@/components/site/link";
 import { en as copy } from "@/content/en";
-import { FAMILY_SLUGS } from "@/lib/fonts";
-import { GET_STARTED, hrefOf } from "@/lib/nav";
+import { DOC_ENTRIES } from "@/lib/nav";
 import { SITE } from "@/lib/site";
 import { SiteLogo } from "./site-logo";
 
@@ -9,23 +8,17 @@ type FooterLink = { label: string; href: string | null; external?: boolean };
 
 const t = copy.site.footer;
 
+/** A page of the site, by the slug and under the name it has in the nav tree. */
+const link = (slug: string): FooterLink => {
+  const entry = DOC_ENTRIES.find(({ page }) => page.slug === slug);
+  return { label: entry?.page.label ?? slug, href: entry?.href ?? null };
+};
+
 /** Each column lists only links that exist yet; a column with none is left out. */
 function columns(): { title: string; links: FooterLink[] }[] {
   return [
-    {
-      title: t.columns.product,
-      links: FAMILY_SLUGS.map((slug) => ({ label: copy.families[slug].title, href: `/${slug}` })),
-    },
-    {
-      title: t.columns.resources,
-      links: [
-        { label: GET_STARTED.page.label, href: GET_STARTED.href },
-        { label: t.download, href: hrefOf("download", "page") },
-        { label: t.changelog, href: hrefOf("changelog", "page") },
-        { label: t.github, href: SITE.repo, external: true },
-        { label: t.support, href: SITE.supportUrl, external: true },
-      ],
-    },
+    { title: t.columns.explore, links: ["get-started", "fonts", "typography", "download", "support"].map(link) },
+    { title: t.columns.resources, links: [...["credits", "faq", "changelog"].map(link), { label: t.github, href: SITE.repo, external: true }] },
     {
       title: t.columns.ecosystem,
       links: [
@@ -34,14 +27,7 @@ function columns(): { title: string; links: FooterLink[] }[] {
         { label: t.liteLogos, href: SITE.ecosystem.liteLogos, external: true },
       ],
     },
-    {
-      title: t.columns.legal,
-      links: [
-        { label: t.license, href: hrefOf("license", "page") },
-        { label: t.terms, href: hrefOf("terms", "page") },
-        { label: t.privacy, href: hrefOf("privacy", "page") },
-      ],
-    },
+    { title: t.columns.legal, links: ["license", "terms", "privacy"].map(link) },
   ]
     .map((column) => ({ ...column, links: column.links.filter((link) => link.href) }))
     .filter((column) => column.links.length > 0);

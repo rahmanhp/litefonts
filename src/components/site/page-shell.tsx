@@ -42,7 +42,7 @@ type PageShellProps = {
   titleClass?: string;
   description?: string;
   /** Links between Home and this page. One without `href` is only a name. */
-  crumbs?: { label: string; href?: string }[];
+  crumbs?: { label: string; href: string }[];
   /** At the end of the title's row. */
   action?: ReactNode;
   /** Under the lead: the platform tabs and the page's buttons. */
@@ -68,13 +68,9 @@ export function PageShell({ href, title, name, titleClass, description, crumbs =
               {[{ label: copy.docs.home, href: "/" }, ...crumbs].map((crumb) => (
                 <Fragment key={crumb.label}>
                   <BreadcrumbItem>
-                    {crumb.href ? (
-                      <BreadcrumbLink asChild>
-                        <NextLink href={crumb.href}>{crumb.label}</NextLink>
-                      </BreadcrumbLink>
-                    ) : (
-                      crumb.label
-                    )}
+                    <BreadcrumbLink asChild>
+                      <NextLink href={crumb.href}>{crumb.label}</NextLink>
+                    </BreadcrumbLink>
                   </BreadcrumbItem>
                   <BreadcrumbSeparator />
                 </Fragment>

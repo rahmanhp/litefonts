@@ -54,7 +54,8 @@ npm run dev    # http://localhost:3000
 - A static export: redirects go in `vercel.json`, never in `next.config.ts`; route files that make a file (`sitemap`,
   `search.json`, `og.png`) are `force-static`.
 - `src/content/nav.ts` lists every page once and drives the sidebar, search, pager, footer and sitemap. Docs are
-  `src/content/docs/<slug>.mdx`, the platform guides `src/content/setup/<platform>.mdx`.
+  `src/content/docs/<slug>.mdx`, the platform guides `src/content/setup/<platform>.mdx`. Every
+  section starts with its own `lead` page (`/typography`): cards to the pages inside.
 - What the font pages show (preview text, when to use, code per platform) comes from `src/content/font-pages.ts` and
   `src/lib/font-code.ts`.
 - Link with `src/components/site/link.tsx`, not `next/link`.

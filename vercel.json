@@ -73,6 +73,11 @@
       "source": "/docs/:page(desktop|weights|mixing|languages|credits|faq)",
       "destination": "/:page",
       "permanent": true
+    },
+    {
+      "source": "/:page(license|terms|privacy)",
+      "destination": "/legal/:page",
+      "permanent": true
     }
   ],
   "rewrites": [

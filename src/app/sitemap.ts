@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     entry("/", 1),
     ...FAMILY_SLUGS.map((slug) => entry(`/${slug}`, 0.9)),
-    ...[...SETUP_ENTRIES, ...OWN_DOCS].map((doc) => entry(doc.href, 0.7)),
+    ...[...SETUP_ENTRIES, ...OWN_DOCS].map((doc) => entry(doc.href, doc.group?.slug === "legal" ? 0.3 : 0.7)),
     ...PAGE_ENTRIES.map((page) => entry(page.href, page.page.slug === "download" ? 0.7 : 0.3)),
   ];
 }

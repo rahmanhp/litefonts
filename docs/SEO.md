@@ -11,6 +11,8 @@ How Lite Fonts is set up for search, and what to update when something changes. 
 | `/setup/<platform>` | How to use the fonts on the web, Apple platforms, Android, Windows and React Native |
 | `/get-started` | How to start with Lite Fonts |
 | `/desktop`, `/weights`, `/letter-options`, `/mixing`, `/languages`, `/credits`, `/faq` | Figma and desktop apps, weights, letter options, languages, mixing fonts, credits, FAQ |
+| `/fonts`, `/typography`, `/resources` | Comparing the families, what the fonts can do, everything around them |
+| `/support`, `/legal`, `/legal/license`, `/legal/terms`, `/legal/privacy` | Help and feedback, the license and the other legal pages |
 | `/download` | "Download Lite Sans" and the other families |
 
 ## Where things live

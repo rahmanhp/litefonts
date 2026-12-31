@@ -41,7 +41,7 @@ function ZipButton({ href, label, primary }: { href: string; label: string; prim
 /** ZIPs with every format (all or one family), what is in them, then the npm package, how to install on a computer and the packages for apps. */
 export default function DownloadPage() {
   return (
-    <PageShell href="/download" title={t.title} description={t.description}>
+    <PageShell href="/download" title={t.title} description={t.description} crumbs={[getPageEntry("download")!.group!]}>
       <div className="@container mt-10">
         <div className="grid gap-4 @sm:grid-cols-6">
         <Card eyebrow={t.all.eyebrow} title={t.all.title} text={t.all.text} className="@sm:col-span-6">

@@ -4,7 +4,9 @@ import {
   DeviceMobileStrokeIcon,
   DownloadStrokeIcon,
   GlobeStrokeIcon,
-  InformationStrokeIcon,
+  FileTextStrokeIcon,
+  FolderStrokeIcon,
+  LifebuoyStrokeIcon,
   PlanetStrokeIcon,
   RobotStrokeIcon,
   RocketStrokeIcon,
@@ -22,7 +24,9 @@ const NAV_ICONS: Record<string, Icon> = {
   fonts: TextAaStrokeIcon,
   setup: DownloadStrokeIcon,
   typography: CompassStrokeIcon,
-  more: InformationStrokeIcon,
+  resources: FolderStrokeIcon,
+  support: LifebuoyStrokeIcon,
+  legal: FileTextStrokeIcon,
   ecosystem: PlanetStrokeIcon,
 };
 

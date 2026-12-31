@@ -1,8 +1,34 @@
 import type { CSSProperties, ReactNode } from "react";
+import { ArrowLink } from "@/components/home/section";
 import { en as copy } from "@/content/en";
 import { cn } from "@/lib/cn";
-import { FAMILIES, type FamilySlug, WEIGHTS, featureSettings } from "@/lib/fonts";
+import { FAMILIES, FAMILY_SLUGS, type FamilySlug, WEIGHTS, featureSettings } from "@/lib/fonts";
 import { featureCopy } from "./feature-copy";
+
+/** The three fonts side by side, each in its own letters, with a link to its page. */
+export function FamilyCards() {
+  return (
+    <div className="@container mt-5">
+      <ul className="grid gap-3 @sm:grid-cols-3">
+        {FAMILY_SLUGS.map((slug) => {
+          const { name, className } = FAMILIES[slug];
+          return (
+            <li key={slug} className="flex flex-col gap-1 rounded-xl border border-line bg-surface p-5">
+              <span aria-hidden="true" className={cn("mb-3 text-display-mobile text-fg", className)}>
+                Ag
+              </span>
+              <h3 className={cn("text-h4 text-fg", className)}>{name}</h3>
+              <p className="text-small text-fg-muted">{copy.families[slug].use}</p>
+              <ArrowLink href={`/${slug}`} className="mt-auto pt-3 text-small">
+                {copy.home.families.open(name)}
+              </ArrowLink>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
 
 /** Every weight as its own name, upright and (where the family has one) italic. */
 export function WeightList({ family, className }: { family: FamilySlug; className?: string }) {

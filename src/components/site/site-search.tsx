@@ -116,7 +116,7 @@ export function SiteSearch() {
                         <FileStrokeIcon aria-hidden="true" className="size-4 text-fg-muted" />
                         <span className="flex flex-1 flex-col">
                           <span>{page.label}</span>
-                          <span className="text-caption text-fg-muted">{page.trail}</span>
+                          {page.trail && <span className="text-caption text-fg-muted">{page.trail}</span>}
                         </span>
                       </CommandItem>
                       {page.hits.map((section) => (
@@ -125,7 +125,7 @@ export function SiteSearch() {
                           <span className="flex flex-1 flex-col">
                             <span>{section.label}</span>
                             <span className="text-caption text-fg-muted">
-                              {page.trail} › {page.label}
+                              {[page.trail, page.label].filter(Boolean).join(" › ")}
                             </span>
                           </span>
                         </CommandItem>

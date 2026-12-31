@@ -20,7 +20,10 @@ Earlier releases: [`docs/history/`](history).
   - The package guides moved from `/docs/<name>` to `/setup/<platform>`; the old links redirect
   - `/docs` is now `/get-started`, and no address starts with `/docs` any more; the old links redirect
   - Font pages: preview in real use, code per platform, Copy prompt, Copy code, Copy page, Open in, share
-  - The header has page links on Home only; everywhere else the sidebar has them
+  - Every section has a page: `/fonts`, `/typography`, `/resources` (was "More"), `/support` and `/legal`; breadcrumbs link to them
+  - License, terms and privacy moved to `/legal/…`; the old links redirect
+  - The header shows Get Started, Fonts, Typography and Resources on every page; the footer has Explore, with Support
+  - On touch screens the search and the menu open without the keyboard
   - Floating scroll bars and soft motion in the docs, none on Home
   - `PRD.md`, `SECURITY.md`, `CONTRIBUTING.md`, the pull request template and this folder
   - No change to the letters or the font files

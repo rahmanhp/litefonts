@@ -55,9 +55,11 @@ and the build scripts are public to read, not open source.
 - **Setup** (`/setup/<platform>`): one guide each for Web, Apple platforms, Android, Windows and React Native. The site
   remembers the platform a visitor picks.
 - **Get Started** (`/get-started`).
+- **Sections**, each with a page of its own: Get Started, Fonts (`/fonts`, compares the families), Typography (`/typography`),
+  Resources (`/resources`), Support (`/support`: bugs, ideas, questions, security, the PayPal link) and Legal (`/legal`).
 - **Docs** (each at its own short address, such as `/weights`): Figma and desktop, weights, letter options, languages, mixing the families, credits, FAQ.
-- **Download** (`/download`), Changelog, License, Terms of use, Privacy & cookies.
-- One sidebar for all of these (the header has page links on Home only), search with `⌘K` / `Ctrl K`, and a real 404. How the site looks and behaves follows the
+- **Download** (`/download`), Changelog, and License, Terms of use and Privacy & cookies under `/legal/…`.
+- One sidebar for all of these (the header has the first four sections on every page), search with `⌘K` / `Ctrl K`, and a real 404. How the site looks and behaves follows the
   [website standard](https://github.com/rahmanhp/lite/blob/dev/docs/WEBSITE-STANDARD.md) of Lite.
 
 ### 5.3 Packages

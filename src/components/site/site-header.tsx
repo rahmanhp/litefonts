@@ -1,29 +1,21 @@
 import { Button } from "@liteds/react/button";
 import NextLink from "@/components/site/link";
 import { en as copy } from "@/content/en";
-import { FAMILY_SLUGS } from "@/lib/fonts";
 import { formatReleaseDate } from "@/lib/release";
-import { GET_STARTED } from "@/lib/nav";
 import { SITE } from "@/lib/site";
-import { MainNav } from "./main-nav";
 import { SiteLogo } from "./site-logo";
 import { SiteMenu } from "./site-menu";
+import { SiteNav } from "./site-nav";
 import { SiteSearch } from "./site-search";
 import { ThemeToggle } from "./theme-toggle";
 import { VersionBadge } from "./version-badge";
 
 const t = copy.site;
 
-const LINKS = [
-  { label: GET_STARTED.page.label, href: GET_STARTED.href },
-  ...FAMILY_SLUGS.map((slug) => ({ label: t.nav[slug], href: `/${slug}` })),
-  { label: t.nav.license, href: "/license" },
-];
-
 /**
  * Figma `Site / Header`: a 64px sticky bar on `material/bar` with the bar blur and a `line` bottom border. The logo
- * and its version chip show on every width. Above 1024px the bar also has search, theme and the Download button,
- * and on Home the links to the main pages; up to 1024px the sidebar is in the menu drawer.
+ * and its version chip show on every width. Above 1024px the bar also has the sections, search, theme and the
+ * Download button, the same on every page; up to 1024px the sections are in the menu drawer.
  */
 export function SiteHeader() {
   return (
@@ -41,7 +33,7 @@ export function SiteHeader() {
           </NextLink>
           <VersionBadge version={SITE.version} updated={formatReleaseDate(SITE.releaseDate)} isoDate={SITE.releaseDate} />
         </div>
-        <MainNav links={LINKS} label={t.mainNav} />
+        <SiteNav />
         <div className="ml-auto flex items-center gap-2">
           <SiteSearch />
           <ThemeToggle />

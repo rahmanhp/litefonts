@@ -14,11 +14,11 @@ export type NavPage = {
   ready?: boolean;
   /** A page without a file in `docs/` (such as Download or Lite Sans) that is listed in the sidebar. */
   href?: string;
-  /** The page of the group itself: in the sidebar the name of the group opens it. */
+  /** The page of the section itself, first in every section: the name in the sidebar, the header and the breadcrumb opens it. */
   lead?: boolean;
 };
 
-/** `slug` picks the icon of a group; an `open` group starts open on every page. */
+/** `slug` picks the icon of a group; an `open` group starts open on every page. Every group starts with its `lead` page. */
 export type NavGroup = { slug: string; label: string; open?: boolean; pages: NavPage[] };
 
 /** Docs, in sidebar order. Every page is at `/<slug>`, without a `/docs` in front; `vercel.json` leads the old links there. The section of the picked platform (SETUP) sits after the fonts. */
@@ -37,6 +37,7 @@ export const DOCS: NavGroup[] = [
     label: "Fonts",
     open: true,
     pages: [
+      { slug: "fonts", label: "Fonts", description: "Lite Sans for interfaces, Lite Mono for code and Lite Serif for reading. Compare the three and pick the one for the job.", ready: true, lead: true },
       { slug: "sans", label: "Lite Sans", description: "", ready: true, href: "/sans" },
       { slug: "mono", label: "Lite Mono", description: "", ready: true, href: "/mono" },
       { slug: "serif", label: "Lite Serif", description: "", ready: true, href: "/serif" },
@@ -46,6 +47,7 @@ export const DOCS: NavGroup[] = [
     slug: "typography",
     label: "Typography",
     pages: [
+      { slug: "typography", label: "Typography", description: "What the fonts can do in your text: weights and italics, letter options, mixing families and languages.", ready: true, lead: true },
       { slug: "weights", label: "Weights and italics", description: "Every family runs from 200 to 800 in one variable file, with a second one for italics.", ready: true },
       { slug: "letter-options", label: "Letter options", description: "Alternate letters and number styles built into the fonts, turned on with one line of CSS.", ready: true },
       { slug: "mixing", label: "Mixing families", description: "The three fonts share a line box, so you can combine them without changing the line height.", ready: true },
@@ -53,13 +55,28 @@ export const DOCS: NavGroup[] = [
     ],
   },
   {
-    slug: "more",
-    label: "More",
+    slug: "resources",
+    label: "Resources",
     pages: [
+      { slug: "resources", label: "Resources", description: "Everything around the fonts: where they come from, common questions, every release and the rest of the Lite ecosystem.", ready: true, lead: true },
       { slug: "credits", label: "Credits and changes", description: "Lite Fonts is built on three open fonts. This page says which ones, and what changed.", ready: true },
       { slug: "faq", label: "FAQ", title: "Questions and answers", description: "License, file sizes, Google Fonts and how Lite Fonts fits the rest of Lite.", ready: true },
       { slug: "changelog", label: "Changelog", description: "", ready: true, href: "/changelog" },
-      { slug: "license", label: "License", description: "", ready: true, href: "/license" },
+    ],
+  },
+  {
+    slug: "support",
+    label: "Support",
+    pages: [{ slug: "support", label: "Support", description: "Report a bug, suggest something, ask a question or help Lite grow.", ready: true, lead: true }],
+  },
+  {
+    slug: "legal",
+    label: "Legal",
+    pages: [
+      { slug: "legal", label: "Legal", description: "How you can use Lite Fonts, the terms of the site and what happens with your data, in plain words.", ready: true, lead: true },
+      { slug: "license", label: "License", description: "", ready: true, href: "/legal/license" },
+      { slug: "terms", label: "Terms of use", description: "", ready: true, href: "/legal/terms" },
+      { slug: "privacy", label: "Privacy & cookies", description: "", ready: true, href: "/legal/privacy" },
     ],
   },
 ];
@@ -73,7 +90,7 @@ export const SETUP: (NavPage & { slug: PlatformId })[] = [
   { slug: "react-native", label: "Setup", title: "React Native and Expo setup", description: "Load Lite Fonts in an Expo app, or link the files in an app without Expo.", ready: true },
 ];
 
-/** Site pages: `/<slug>`. */
+/** Site pages. Their address and section are in DOCS, where they are listed by `slug`. */
 export const PAGES: NavPage[] = [
   { slug: "download", label: "Download", description: "TTF, OTF and variable files of Lite Sans, Lite Mono and Lite Serif, upright and italic, for Figma, Office and other desktop apps, and packages for websites, iOS, Android, Windows and React Native.", ready: true },
   { slug: "license", label: "License", description: "The fonts are free and open under the SIL Open Font License. The website and its code are not.", ready: true },

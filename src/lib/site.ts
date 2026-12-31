@@ -9,13 +9,16 @@ export const SITE = {
   version: "0.0.1",
   /** Date of the latest push to `main` (YYYY-MM-DD, Asia/Jakarta). Updated on every release; see DEVELOPMENT.md. */
   releaseDate: "2026-12-25",
-  /** "Support" link (PayPal.me, so no email address is published). */
+  /** "Support with PayPal" (PayPal.me, so no email address is published). */
   supportUrl: "https://paypal.me/rahmanhape",
   repo: "https://github.com/rahmanhp/litefonts",
   /** Feedback goes to the Issues (form picker) and Discussions of this product's own GitHub repo. */
   feedback: {
     issues: "https://github.com/rahmanhp/litefonts/issues/new/choose",
     discussions: "https://github.com/rahmanhp/litefonts/discussions",
+    bug: "https://github.com/rahmanhp/litefonts/issues/new?template=bug.yml",
+    questions: "https://github.com/rahmanhp/litefonts/discussions/categories/q-a",
+    ideas: "https://github.com/rahmanhp/litefonts/discussions/categories/ideas",
   },
   /** The other members of the Lite ecosystem. */
   ecosystem: {

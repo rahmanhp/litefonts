@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { en as copy } from "@/content/en";
 import { cn } from "@/lib/cn";
-import { SIDEBAR, type SidebarGroup, type SidebarItem } from "@/lib/nav";
+import { SIDEBAR, type SidebarGroup, type SidebarItem, inSection } from "@/lib/nav";
 import { usePlatform } from "@/lib/use-platform";
 import { ECOSYSTEM } from "./ecosystem";
 import NextLink from "./link";
@@ -25,8 +25,8 @@ const SECTION = cn(ROW, "pl-3 font-medium text-fg");
 const ITEM = cn(ROW, "pr-3 pl-10 text-fg-muted hover:text-fg");
 
 /**
- * A section with its icon. When it has a page of its own the name opens that page and the arrow shows what is inside;
- * otherwise the whole row does.
+ * A section with its icon. The name opens its page and the arrow shows what is inside; a section that is only a page, such
+ * as Support, has no arrow. The Lite ecosystem has no page here, so its whole row opens the list.
  */
 function Section({ slug, label, href, startsOpen, holdsCurrent = false, forceOpen, children }: { slug: string; label: string; href?: string; startsOpen?: boolean; holdsCurrent?: boolean; forceOpen: boolean; children: ReactNode }) {
   const id = useId();
@@ -101,7 +101,7 @@ export function DocsSidebar({ className }: { className?: string }) {
   const matches = (item: { label: string }) => item.label.toLowerCase().includes(q);
   // A section whose own name matches shows all its pages.
   const search = (groups: SidebarGroup[]) =>
-    q ? groups.map((group) => (matches(group) ? group : { ...group, items: group.items.filter(matches) })).filter((group) => group.items.length > 0) : groups;
+    q ? groups.map((group) => (matches(group) ? group : { ...group, items: group.items.filter(matches) })).filter((group) => matches(group) || group.items.length > 0) : groups;
   const before = search(SIDEBAR.slice(0, PLATFORM_AT));
   const after = search(SIDEBAR.slice(PLATFORM_AT));
   const setup: SidebarItem = { label: copy.docs.setup, href: `/setup/${platform}` };
@@ -110,8 +110,15 @@ export function DocsSidebar({ className }: { className?: string }) {
   const ecosystem = matches({ label: ecosystemLabel }) ? ECOSYSTEM : ECOSYSTEM.filter(matches);
   const empty = before.length + after.length + ecosystem.length === 0 && !showSetup;
 
-  const section = (group: SidebarGroup) => (
-    <Section key={group.slug} slug={group.slug} label={group.label} href={group.href} startsOpen={group.open} holdsCurrent={group.href === pathname || group.items.some((item) => item.href === pathname)} forceOpen={q.length > 0}>
+  const section = (group: SidebarGroup) => group.items.length === 0 ? (
+    <li key={group.slug}>
+      <NextLink href={group.href} aria-current={group.href === pathname ? "page" : undefined} className={cn(SECTION, "pr-3", CURRENT)}>
+        <NavIcon slug={group.slug} className="size-4 shrink-0" />
+        {group.label}
+      </NextLink>
+    </li>
+  ) : (
+    <Section key={group.slug} slug={group.slug} label={group.label} href={group.href} startsOpen={group.open} holdsCurrent={inSection(group, pathname)} forceOpen={q.length > 0}>
       {group.items.map((item) => (
         <li key={item.href}>
           <NextLink href={item.href} aria-current={item.href === pathname ? "page" : undefined} className={cn(ITEM, CURRENT)}>

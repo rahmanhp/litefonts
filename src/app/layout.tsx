@@ -61,7 +61,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div className="flex flex-1 flex-col">{children}</div>
         <Footer />
         <ScrollBars />
-        {/* Cookieless, anonymous page views and Core Web Vitals (Vercel). See /privacy. */}
+        {/* Cookieless, anonymous page views and Core Web Vitals (Vercel). See /legal/privacy. */}
         <Analytics />
         <SpeedInsights />
       </body>
